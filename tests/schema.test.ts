@@ -5,13 +5,13 @@ const sessionId = "4f8e2b1a-3c5d-4e6f-8a9b-0c1d2e3f4a5b";
 
 describe("ChatRequest", () => {
   it("accepts a uuid session and a trimmed message", () => {
-    expect(ChatRequest.parse({ sessionId, message: "  hello  " })).toEqual({ sessionId, message: "hello", humour: 25 });
+    expect(ChatRequest.parse({ sessionId, message: "  hello  " })).toEqual({ sessionId, message: "hello", humour: 50 });
   });
 
-  it("accepts a humour setting in 5% steps from 0 to 100, defaulting to 25", () => {
+  it("accepts a humour setting in 5% steps from 0 to 100, defaulting to 50", () => {
     expect(ChatRequest.parse({ sessionId, message: "hi", humour: 0 }).humour).toBe(0);
     expect(ChatRequest.parse({ sessionId, message: "hi", humour: 85 }).humour).toBe(85);
-    expect(ChatRequest.parse({ sessionId, message: "hi" }).humour).toBe(25);
+    expect(ChatRequest.parse({ sessionId, message: "hi" }).humour).toBe(50);
   });
 
   it.each([

@@ -31,9 +31,10 @@ export const SUGGESTION_MAX = 80;
 
 /**
  * The chat panel's humour slider: 0 to 100 in steps of 5. Up to 25 the bot
- * answers exactly as it always has; above that it adds dry one-liners.
+ * answers plainly; above that the replies get drier and snarkier. New visitors
+ * start at 50, so the default voice has some wit.
  */
-export const HUMOUR_DEFAULT = 25;
+export const HUMOUR_DEFAULT = 50;
 export const HUMOUR_PLAIN_MAX = 25;
 export const HUMOUR_STEP = 5;
 export const Humour = z.number().int().min(0).max(100).multipleOf(HUMOUR_STEP);

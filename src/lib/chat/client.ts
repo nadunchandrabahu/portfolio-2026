@@ -26,7 +26,7 @@ const HUMOUR_KEY = "nc-chat-humour";
 let humourSetting: number | null = null;
 const humourListeners = new Set<() => void>();
 
-/** The humour slider's setting, remembered in this browser (default 25%). */
+/** The humour slider's setting, remembered in this browser (default 50%). */
 export function getHumour(): number {
   if (humourSetting === null) {
     let stored: unknown = null;

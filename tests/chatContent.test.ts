@@ -11,13 +11,16 @@ describe("mock replies: humour slider", () => {
   const squash = (s: string) => s.replace(/\s+/g, " ").trim();
   const allQuips: string[] = [...QUIPS.light, ...QUIPS.bold];
 
-  it("answers exactly the same at 0% and 25% as with no setting, and says which setting it used", () => {
+  it("answers exactly the same at 0% and 25%, and says which setting it used", () => {
     for (const q of questions) {
-      expect(text(mockReply(q, 0))).toEqual(text(mockReply(q)));
-      expect(text(mockReply(q, 25))).toEqual(text(mockReply(q)));
+      expect(text(mockReply(q, 0))).toEqual(text(mockReply(q, 25)));
       expect(mockReply(q, 0).humour).toBe(0);
-      expect(mockReply(q).humour).toBe(25);
+      expect(mockReply(q, 25).humour).toBe(25);
     }
+  });
+
+  it("starts new visitors at 50%", () => {
+    for (const q of questions) expect(mockReply(q).humour).toBe(50);
   });
 
   it("at 100% weaves in one short line somewhere, keeping the answer and the actions", () => {
