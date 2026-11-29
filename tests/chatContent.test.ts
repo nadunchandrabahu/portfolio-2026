@@ -11,22 +11,32 @@ describe("mock replies: humour slider", () => {
   const squash = (s: string) => s.replace(/\s+/g, " ").trim();
   const allQuips: string[] = [...QUIPS.light, ...QUIPS.bold];
 
-  it("answers exactly the same at 0% and 25%, and says which setting it used", () => {
+  it("answers plainly below 25%, and says which setting it used", () => {
     for (const q of questions) {
-      expect(text(mockReply(q, 0))).toEqual(text(mockReply(q, 25)));
+      expect(text(mockReply(q, 0))).toEqual(text(mockReply(q, 20)));
       expect(mockReply(q, 0).humour).toBe(0);
-      expect(mockReply(q, 25).humour).toBe(25);
+      expect(mockReply(q, 20).humour).toBe(20);
     }
   });
 
-  it("starts new visitors at 50%", () => {
-    for (const q of questions) expect(mockReply(q).humour).toBe(50);
+  it("starts new visitors at 25%", () => {
+    for (const q of questions) expect(mockReply(q).humour).toBe(25);
+  });
+
+  it("adds wit more often the higher the setting", () => {
+    const sample = Array.from({ length: 200 }, (_, i) => `What has he built? ${i}`);
+    const share = (humour: number) =>
+      sample.filter((q) => mockReply(q, humour).reply !== mockReply(q, 0).reply).length / sample.length;
+    expect(share(25)).toBeGreaterThan(0.3);
+    expect(share(25)).toBeLessThan(share(50));
+    expect(share(50)).toBeLessThan(share(100));
+    expect(share(100)).toBe(1);
   });
 
   it("at 100% weaves in one short line somewhere, keeping the answer and the actions", () => {
     const slots = new Set<string>();
     for (const q of [...questions, "Tell me about PICKL HQ", "What's Grow365?", "Show me the mortgage project"]) {
-      const plain = mockReply(q, 25);
+      const plain = mockReply(q, 0);
       const funny = mockReply(q, 100);
       expect(funny.actions).toEqual(plain.actions);
       const quip = allQuips.find((line) => funny.reply.includes(line));
@@ -42,7 +52,7 @@ describe("mock replies: humour slider", () => {
   });
 
   it("keeps faith answers sincere at any setting", () => {
-    expect(text(mockReply(OPENING_SUGGESTIONS[3], 100))).toEqual(text(mockReply(OPENING_SUGGESTIONS[3], 25)));
+    expect(text(mockReply(OPENING_SUGGESTIONS[3], 100))).toEqual(text(mockReply(OPENING_SUGGESTIONS[3], 0)));
   });
 
   it.each([

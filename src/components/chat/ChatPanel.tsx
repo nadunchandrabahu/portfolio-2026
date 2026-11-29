@@ -216,9 +216,9 @@ export function ChatPanel({
               </span>
             ) : null}
           </div>
-          {/* Humour: how much dry wit goes into the replies. Up to 25% the
-              answers are plain; above that, one-liners get more frequent. */}
-          <div className="flex items-center gap-2" title="How funny the replies are. Up to 25%: straight answers.">
+          {/* Humour: how much wit goes into the replies. At 0% the answers
+              are plain; the wit builds gradually from there. */}
+          <div className="flex items-center gap-2" title="How witty the replies are. 0%: straight answers.">
             <label htmlFor={humourId} className="font-mono text-[11px] tracking-[0.08em] text-concrete uppercase">
               Humour
             </label>
@@ -242,7 +242,7 @@ export function ChatPanel({
               {humour}%
             </output>
             <span id={humourHintId} className="sr-only">
-              Up to {HUMOUR_PLAIN_MAX}%, straight answers. Higher adds short, dry one-liners.
+              At {HUMOUR_PLAIN_MAX}%, straight answers. Higher adds more wit, a little at a time.
             </span>
           </div>
         </div>

@@ -169,9 +169,10 @@ const rules: Rule[] = [
 ];
 
 /**
- * Humour slider stand-ins: short, dry one-liners with a confident, roguish
- * edge, never at anyone's expense. Original lines, no film quotes. Varied on
- * purpose: understatement, mock bravado, deadpan asides, the gearbox.
+ * Humour slider stand-ins: short lines of dry wit, never at anyone's expense.
+ * Original lines, no film quotes. `light` is a wry aside (25-70%); `bold` is
+ * a little more confident, with the faintest snark (75% and up). Varied on
+ * purpose: understatement, neat reversals, deadpan asides, the gearbox.
  */
 export const QUIPS = {
   light: [
@@ -183,7 +184,7 @@ export const QUIPS = {
     "Turns out spreadsheets can be quietly dramatic.",
   ],
   bold: [
-    "Not bad for a guy who started out with a spanner.",
+    "The spanner came first. It still gets used.",
     "I'd call it luck, but he'd show you the spreadsheet.",
     "Confident? Sure. He also checked the numbers.",
     "Smooth, tested and still in one piece. The gearbox too.",
@@ -210,17 +211,24 @@ function insertQuip(reply: string, quip: string, slot: number): string {
 }
 
 /**
- * Above 25%, add one line of humour, more often the higher the slider (every
- * reply at 100%). Never on faith answers: those stay sincere at any setting.
+ * Below 25% the real bot only shifts a word here and there, which canned
+ * replies can't imitate, so the mock stays plain there.
+ */
+const QUIP_MIN = 25;
+
+/**
+ * From 25%, add one line of wit, more often the higher the slider: about half
+ * the replies at 25%, two in three at 50%, every reply at 100%. Never on faith
+ * answers: those stay sincere at any setting.
  */
 function withHumour(reply: ChatResponse, message: string, humour: number): ChatResponse {
   const plain = { ...reply, humour };
-  if (humour <= HUMOUR_PLAIN_MAX) return plain;
+  if (humour <= HUMOUR_PLAIN_MAX || humour < QUIP_MIN) return plain;
   if (reply.actions.some((a) => a.type === "focus" && a.target === "sun")) return plain;
   const h = hash(message);
-  const chance = (humour - HUMOUR_PLAIN_MAX) / (100 - HUMOUR_PLAIN_MAX);
+  const chance = 0.5 + (0.5 * (humour - QUIP_MIN)) / (100 - QUIP_MIN);
   if ((h % 100) / 100 >= chance) return plain;
-  const pool = humour > 60 ? QUIPS.bold : QUIPS.light;
+  const pool = humour >= 75 ? QUIPS.bold : QUIPS.light;
   return { ...plain, reply: insertQuip(reply.reply, pool[h % pool.length] ?? "", (h >>> 3) % 3) };
 }
 

@@ -119,7 +119,7 @@ describe("handleChat", () => {
       expect(url).toBe(WEBHOOK);
       expect(init.method).toBe("POST");
       expect((init.headers as Record<string, string>)["X-Portfolio-Secret"]).toBe(SECRET);
-      expect(JSON.parse(init.body as string)).toEqual({ ...valid, humour: 50 });
+      expect(JSON.parse(init.body as string)).toEqual({ ...valid, humour: 25 });
       expect(init.signal).toBeInstanceOf(AbortSignal);
     });
 
