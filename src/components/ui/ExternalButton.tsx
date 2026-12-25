@@ -1,70 +1,46 @@
-import { ArrowUpRight, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import type { ComponentType } from "react";
 
 type Icon = ComponentType<{ className?: string; "aria-hidden"?: "true" }>;
 
-const shape =
-  "inline-flex min-h-11 items-center gap-2 rounded-sm border px-4 font-mono text-small font-medium tracking-[0.08em] uppercase";
-
-/**
- * Brass outline button that opens an external page in a new tab, in the
- * same style as "Download resume" and "Digital twin": fills brass on
- * hover. 44px tall for touch.
- */
+/** Opens an external page in a new tab. */
 export function ExternalButton({
   href,
   icon: Icon,
+  solid = false,
+  label,
   children,
 }: {
   href: string;
   icon?: Icon;
+  solid?: boolean;
+  /** What the link is for, when the visible text alone is ambiguous. */
+  label?: string;
   children: React.ReactNode;
 }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`${shape} border-brass text-brass transition-colors hover:bg-brass hover:text-graphite active:bg-brass-deep active:text-graphite`}
-    >
-      {Icon ? <Icon aria-hidden="true" className="size-4" /> : null}
+    <a href={href} target="_blank" rel="noopener noreferrer" className={`btn ${solid ? "btn-solid" : "btn-line"}`}>
+      {Icon ? <Icon aria-hidden="true" className="size-[1.1rem]" /> : null}
       {children}
-      <ArrowUpRight aria-hidden="true" className="size-4" />
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only">
+        {label ? `, ${label}` : ""} (opens in a new tab)
+      </span>
     </a>
   );
 }
 
 /** The same button for a file on this site: it downloads the file. */
-export function DownloadButton({
-  href,
-  fileName,
-  icon: Icon,
-  children,
-}: {
-  href: string;
-  fileName: string;
-  icon?: Icon;
-  children: React.ReactNode;
-}) {
+export function DownloadButton({ href, fileName, children }: { href: string; fileName: string; children: React.ReactNode }) {
   return (
-    <a
-      href={href}
-      download={fileName}
-      className={`${shape} border-brass text-brass transition-colors hover:bg-brass hover:text-graphite active:bg-brass-deep active:text-graphite`}
-    >
-      {Icon ? <Icon aria-hidden="true" className="size-4" /> : null}
+    <a href={href} download={fileName} className="btn btn-line">
+      <Download aria-hidden="true" className="size-[1.1rem]" />
       {children}
-      <Download aria-hidden="true" className="size-4" />
       <span className="sr-only"> (PDF download)</span>
     </a>
   );
 }
 
-/**
- * The same button, dashed and disabled, for a link that isn't public yet.
- * `reason` is read out by screen readers and shown as a tooltip.
- */
+/** A dashed, disabled button for a link that isn't public yet, with the reason on it. */
 export function PlaceholderButton({
   icon: Icon,
   reason = "no public link yet",
@@ -75,15 +51,13 @@ export function PlaceholderButton({
   children: React.ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      disabled
-      title={reason.charAt(0).toUpperCase() + reason.slice(1)}
-      className={`${shape} cursor-not-allowed border-dashed border-brass/45 text-brass/55`}
+    <span
+      className="btn cursor-default border-dashed text-concrete"
+      style={{ borderColor: "color-mix(in srgb, var(--concrete) 55%, transparent)" }}
     >
-      {Icon ? <Icon aria-hidden="true" className="size-4" /> : null}
+      {Icon ? <Icon aria-hidden="true" className="size-[1.1rem]" /> : null}
       {children}
-      <span className="sr-only"> ({reason})</span>
-    </button>
+      <span className="text-fine">({reason})</span>
+    </span>
   );
 }

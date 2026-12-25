@@ -7,7 +7,6 @@ import { formatReceipt, runActions } from "@/lib/chat/executor";
 import { closeChat } from "@/lib/chat/open";
 import { OPENING_SUGGESTIONS } from "@/lib/chat/schema";
 import { useReducedMotion } from "@/lib/motion";
-import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useGearboxStore } from "@/three/gearboxStore";
 import { ChatPanel } from "./ChatPanel";
 import type { ChatMessage } from "./MessageList";
@@ -16,7 +15,7 @@ import { ControlChip, GearboxViewer } from "./GearboxViewer";
 /** Scrolling this far (as a fraction of the viewport) hands the gearbox back to the page. */
 const RELEASE_SCROLL = 0.4;
 
-/** Whether the desktop scroll stage is running (it marks <html data-gearbox-stage>). */
+/** Whether the page-wide gearbox stage is running (it marks <html data-gearbox-stage>). */
 function useStageActive() {
   return useSyncExternalStore(
     (onChange) => {
@@ -48,8 +47,7 @@ export default function ChatRoot({ open }: { open: boolean }) {
   const chatInControl = useGearboxStore((s) => s.controlledBy === "chat");
   const releaseToScroll = useGearboxStore((s) => s.releaseToScroll);
   const stageActive = useStageActive();
-  const wide = useMediaQuery("(min-width: 1024px)");
-  const viewer = chatInControl && stageActive && wide;
+  const viewer = chatInControl && stageActive;
 
   useEffect(
     () => () => {
@@ -131,7 +129,7 @@ export default function ChatRoot({ open }: { open: boolean }) {
       ) : null}
       {viewer ? <GearboxViewer beside={open && !minimised} /> : null}
       {chatInControl && !viewer ? (
-        // Phones and hero-only layouts: the chip floats under the nav.
+        // Reduced motion: the gearbox stays in the hero and the chip floats under the nav.
         <ControlChip onRelease={releaseToScroll} className="fixed top-20 left-4 z-40" />
       ) : null}
     </>

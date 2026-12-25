@@ -97,7 +97,7 @@ describe("runActions", () => {
           { type: "explode", amount: 1 },
           { type: "reset" },
           { type: "mode", value: "blueprint" },
-          { type: "scrollTo", section: "work" },
+          { type: "scrollTo", section: "projects" },
           { type: "highlightProject", id: "grow365" },
         ],
         deps,

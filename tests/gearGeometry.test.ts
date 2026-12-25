@@ -42,7 +42,7 @@ describe("planetary gear set", () => {
     expect(Math.min(...r)).toBeCloseTo(pitch - 1.25 * MODULE, 3); // dedendum
   });
 
-  it("ring outline is internal: tips inward, 48 teeth", () => {
+  it("ring outline is internal: tips inward", () => {
     const outline = internalOutline(TEETH.ring);
     const pitch = (MODULE * TEETH.ring) / 2;
     const r = radii(outline);

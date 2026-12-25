@@ -3,7 +3,7 @@ import type { GearPartId } from "@/content/about";
 import type { ProjectId } from "@/content/projects";
 
 /**
- * Visitor interaction with the hero gearbox: which part is being inspected
+ * Visitor interaction with the gearbox: which part is being inspected
  * (hover on a mouse, tap on touch) and requests to reset the drag rotation.
  * Kept apart from gearboxStore, which scroll and chat drive.
  */
@@ -15,8 +15,6 @@ export type Inspect = {
   /** Pointer position in px, relative to the canvas, when the part was picked. */
   x: number;
   y: number;
-  /** The gearbox's on-screen box (viewport px), so the card can sit beside it, not on it. */
-  bounds: { left: number; top: number; right: number; bottom: number };
 };
 
 type GearboxUiState = {

@@ -2,21 +2,16 @@
 
 import { Text } from "@react-three/drei";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { damp, damp3 } from "maath/easing";
-import { useEffect, useMemo, useRef } from "react";
+import { damp } from "maath/easing";
+import { use, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { about, type GearPartId } from "@/content/about";
 import { PROJECT_IDS } from "@/content/projects";
 import { revealProjectCard } from "@/lib/revealProject";
-import {
-  CAMERA_PRESETS,
-  EXPLODED_DIRECTION,
-  fitDistance,
-  isPlanet,
-  PLANET_INDEX,
-} from "./cameraPresets";
 import { Callout } from "./Callouts";
+import { film } from "./film";
 import * as G from "./gearGeometry";
+import { useEffectsKey } from "@/lib/theme";
 import { useGearboxStore, type FocusTarget } from "./gearboxStore";
 import { sameTarget, useGearboxUi, type InspectTarget } from "./gearboxUi";
 import { createMaterials } from "./materials";
@@ -24,7 +19,7 @@ import { useDragRotate } from "./useDragRotate";
 
 /** Gear units (module 1) → scene units. The assembly is ~1.8 units in radius. */
 export const SCALE = 1 / 16;
-export const ASSEMBLY_RADIUS = G.RING_OUTER_RADIUS * SCALE;
+export const ASSEMBLY_RADIUS = G.HOUSING_RADIUS * SCALE;
 
 const FONT = "/fonts/jetbrains-mono-gearbox.ttf";
 /**
@@ -37,7 +32,7 @@ const GLYPHS = "0123456789 EPHZ:=Ø";
 const FRONT = G.FACE_WIDTH / 2;
 const PLATE_Z = -(G.FACE_WIDTH / 2 + G.CARRIER_THICKNESS / 2 + 0.25);
 /** Axial travel of each part at explode = 1, in gear units. */
-const EXPLODE_TRAVEL = { carrier: -10, planets: 6, sun: 13 };
+const EXPLODE_TRAVEL = { housing: -7, carrier: -13, planets: 9, sun: 19 };
 const PLANETS = ["engineering", "data", "ai", "build"] as const;
 /** The centre cross sits on the boss's front face. */
 const CROSS_Z = G.CARRIER_THICKNESS / 2 + G.CROSS_DEPTH / 2;
@@ -51,103 +46,132 @@ const CROSS_Z = G.CARRIER_THICKNESS / 2 + G.CROSS_DEPTH / 2;
 const RING_HOVER_INNER = G.CARRIER_RADIUS - 5;
 const RING_HOVER_Z = PLATE_Z + G.CARRIER_THICKNESS / 2 + 0.05;
 /** Hover outlines sit just proud of the faces so they don't z-fight. */
-const PROUD: [number, number, number] = [1, 1, 1.08];
+const PROUD: [number, number, number] = [1, 1, 1.03];
 /** Mouse leaving a part: wait this long before closing, so moving between parts doesn't flicker. */
 const UNPICK_DELAY_MS = 140;
 /** Hover intent: how long the pointer rests on a part before its card opens. */
 const HOVER_DELAY_MS = 350;
 const TAU = Math.PI * 2;
 
-type Geometries = ReturnType<typeof buildGeometries>;
+type Geometries = Awaited<ReturnType<typeof buildGeometries>>;
 
-function buildGeometries() {
+/** Run one piece of work in its own task, so taps and scrolling get in between. */
+const task = <T,>(work: () => T) => new Promise<T>((resolve) => setTimeout(() => resolve(work())));
+
+/** Built once per quality level, a part at a time, and kept for the life of the page. */
+const built = new Map<boolean, Promise<Geometries>>();
+function loadGeometries(lowPower: boolean): Promise<Geometries> {
+  const ready = built.get(lowPower) ?? buildGeometries(lowPower);
+  built.set(lowPower, ready);
+  return ready;
+}
+
+async function buildGeometries(lowPower: boolean) {
   const shapes = {
     sun: G.sunShape(),
-    planet: G.planetShape(),
+    planets: PLANETS.map((_, i) => G.planetShape(i)),
     ring: G.ringShape(),
     carrier: G.carrierShape(),
     crossDisc: G.crossDiscShape(),
     cross: G.crossShape(),
   };
-  const centreLines = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(-31, 0, FRONT + 0.4),
-    new THREE.Vector3(31, 0, FRONT + 0.4),
-    new THREE.Vector3(0, -31, FRONT + 0.4),
-    new THREE.Vector3(0, 31, FRONT + 0.4),
-  ]);
-  // Ø48 dimension across the ring pitch circle, plus the Z=24 leader.
   const z = FRONT + 0.4;
-  const dims = new THREE.BufferGeometry().setFromPoints(
-    [
-      [-24, 24.4, -24, 31],
-      [24, 24.4, 24, 31],
-      [-24, 30.2, 24, 30.2],
-      [8.6, 8.6, 13.2, 13.2],
-      [13.2, 13.2, 16.6, 13.2],
-    ].flatMap(([x1, y1, x2, y2]) => [new THREE.Vector3(x1, y1, z), new THREE.Vector3(x2, y2, z)]),
-  );
+  const segments = (pairs: number[][]) =>
+    new THREE.BufferGeometry().setFromPoints(
+      pairs.flatMap(([x1 = 0, y1 = 0, x2 = 0, y2 = 0]) => [new THREE.Vector3(x1, y1, z), new THREE.Vector3(x2, y2, z)]),
+    );
+  // Tooth tips to just past the roots: what the herringbone sweep moves.
+  const tip = G.MODULE * 1.4;
+  const planets: THREE.BufferGeometry[] = [];
+  for (const shape of shapes.planets) planets.push(await task(() => G.extrudeGear(shape, G.LEAD.planet, 6 - tip, 7)));
   return {
-    sun: G.extrude(shapes.sun),
-    planet: G.extrude(shapes.planet),
-    ring: G.extrude(shapes.ring, G.FACE_WIDTH, 0.25),
-    carrier: G.extrude(shapes.carrier, G.CARRIER_THICKNESS, 0.2),
+    sun: await task(() => G.extrudeGear(shapes.sun, G.LEAD.sun, 12 - tip, 13)),
+    planets,
+    ring: await task(() => G.extrudeGear(shapes.ring, G.LEAD.ring, 23, 24 + tip)),
+    housing: await task(() => G.housingGeometry(lowPower ? 96 : 180)),
+    carrier: await task(() => G.extrude(shapes.carrier, G.CARRIER_THICKNESS, 0.2)),
     crossDisc: G.extrude(shapes.crossDisc, G.CARRIER_THICKNESS, 0.2),
-    cross: G.extrude(shapes.cross, G.CROSS_DEPTH, 0.1),
+    cross: G.extrude(shapes.cross, G.CROSS_DEPTH, 0.12),
     sunEdges: G.outlineGeometry(shapes.sun, G.FACE_WIDTH),
-    planetEdges: G.outlineGeometry(shapes.planet, G.FACE_WIDTH),
+    planetEdges: shapes.planets.map((shape) => G.outlineGeometry(shape, G.FACE_WIDTH)),
     ringEdges: G.outlineGeometry(shapes.ring, G.FACE_WIDTH),
+    housingEdges: G.circlesGeometry([
+      [G.HOUSING_RADIUS, FRONT - 0.9],
+      [G.HOUSING_RADIUS - 0.9, FRONT - 0.1],
+      [G.HOUSING_RADIUS, -FRONT - 2.8],
+      [G.HOUSING_RADIUS - 0.5, -FRONT - 3.4],
+    ]),
     carrierEdges: G.outlineGeometry(shapes.carrier, G.CARRIER_THICKNESS),
     crossDiscEdges: G.outlineGeometry(shapes.crossDisc, G.CARRIER_THICKNESS),
     crossEdges: G.outlineGeometry(shapes.cross, G.CROSS_DEPTH),
-    knurl: G.knurlBandGeometry(),
-    pin: new THREE.CylinderGeometry(1.45, 1.45, G.FACE_WIDTH + 0.6, 24).rotateX(Math.PI / 2),
-    pinNut: G.hexHeadGeometry(1.15, 0.5),
-    bolt: G.hexHeadGeometry(0.7, 0.4),
-    indexLine: new THREE.BoxGeometry(2.6, 0.12, 0.06),
+    pin: new THREE.CylinderGeometry(1.2, 1.2, G.FACE_WIDTH + 0.5, 32).rotateX(Math.PI / 2),
+    pinCap: G.turnedCapGeometry(1.25, 0.5),
+    bolt: G.hexHeadGeometry(0.62, 0.5),
+    tick: new THREE.BoxGeometry(1, 0.07, 0.04),
     segments: PROJECT_IDS.map((_, i) => G.segmentArcGeometry(i, PROJECT_IDS.length)),
-    ringHoverZone: new THREE.RingGeometry(RING_HOVER_INNER, G.RING_OUTER_RADIUS, 96, 1),
-    centreLines,
-    dims,
+    ringHoverZone: new THREE.RingGeometry(RING_HOVER_INNER, G.HOUSING_RADIUS, 96, 1),
+    centreLines: segments([[-34, 0, 34, 0], [0, -34, 0, 34]]),
+    // Ø48 dimension across the ring pitch circle, plus the Z=36 leader.
+    dims: segments([
+      [-24, 24.4, -24, 35.5],
+      [24, 24.4, 24, 35.5],
+      [-24, 34.6, 24, 34.6],
+      [8.9, 8.9, 13.2, 13.2],
+      [13.2, 13.2, 16.6, 13.2],
+    ]),
   };
 }
 
-function disposeGeometries(geometries: Geometries) {
-  for (const value of Object.values(geometries)) {
-    if (Array.isArray(value)) value.forEach((g) => g.dispose());
-    else value.dispose();
-  }
-}
-
-const planetPositions = G.PLANET_ANGLES.map(
-  (a) => [G.CENTRE_DISTANCE * Math.cos(a), G.CENTRE_DISTANCE * Math.sin(a)] as const,
-);
 /** Each planet's story part and its place on the carrier (PLANET_ANGLES order). */
 const planets = PLANETS.map((part, i) => {
   const angle = G.PLANET_ANGLES[i] ?? 0;
-  return { part, x: G.CENTRE_DISTANCE * Math.cos(angle), y: G.CENTRE_DISTANCE * Math.sin(angle) };
+  return { part, angle, x: G.CENTRE_DISTANCE * Math.cos(angle), y: G.CENTRE_DISTANCE * Math.sin(angle) };
 });
 
+/** Project numbers and graduations on the ring face, like an instrument dial. */
+const LABEL_RADIUS = 26.6;
 const segmentLabels = PROJECT_IDS.map((id, i) => {
-  const span = TAU / PROJECT_IDS.length;
-  const mid = Math.PI / 2 - (i + 0.5) * span;
-  const r = 27;
-  // Keep numbers upright-ish: flip the ones on the lower half.
-  const upper = Math.sin(mid) >= -0.2;
+  const mid = Math.PI / 2 - ((i + 0.5) * TAU) / PROJECT_IDS.length;
   return {
     id,
     n: String(i).padStart(2, "0"),
-    position: [r * Math.cos(mid), r * Math.sin(mid), FRONT + 0.03] as const,
-    rotation: upper ? mid - Math.PI / 2 : mid + Math.PI / 2,
+    position: [LABEL_RADIUS * Math.cos(mid), LABEL_RADIUS * Math.sin(mid), FRONT + 0.03] as const,
+    // Read from outside the ring, so the number facing its project is upright.
+    rotation: mid,
   };
 });
 
-const indexLines = PROJECT_IDS.map((_, i) => {
-  const a = G.segmentBoundaryAngle(i, PROJECT_IDS.length);
-  const r = 27;
-  return { position: [r * Math.cos(a), r * Math.sin(a), FRONT + 0.03] as const, rotation: a };
-});
+const TICKS_PER_SEGMENT = 12;
+const TICK_COUNT = PROJECT_IDS.length * TICKS_PER_SEGMENT;
+const BOLT_COUNT = PROJECT_IDS.length * 2;
 
-const BOLT_ANGLES = Array.from({ length: 8 }, (_, i) => ((i + 0.5) * TAU) / 8);
+/** One instanced draw each for the dial ticks and the flange bolts. */
+function placeTicks(mesh: THREE.InstancedMesh | null) {
+  if (!mesh) return;
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const axis = new THREE.Vector3(0, 0, 1);
+  for (let i = 0; i < TICK_COUNT; i++) {
+    const a = Math.PI / 2 - (i * TAU) / TICK_COUNT;
+    const major = i % TICKS_PER_SEGMENT === 0;
+    const length = major ? 2.6 : 0.55;
+    const r = major ? 26.75 : 25.75;
+    q.setFromAxisAngle(axis, a);
+    m.compose(new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), FRONT + 0.02), q, new THREE.Vector3(length, major ? 1.8 : 1, 1));
+    mesh.setMatrixAt(i, m);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+}
+function placeBolts(mesh: THREE.InstancedMesh | null) {
+  if (!mesh) return;
+  const m = new THREE.Matrix4();
+  for (let i = 0; i < BOLT_COUNT; i++) {
+    const a = ((i + 0.5) * TAU) / BOLT_COUNT;
+    m.makeRotationZ(a * 5).setPosition(29.7 * Math.cos(a), 29.7 * Math.sin(a), FRONT - 0.12);
+    mesh.setMatrixAt(i, m);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+}
 
 /** Which ring segment (project) a point on the ring face is in. Segment 00 starts at 12 o'clock, clockwise. */
 function segmentAt(local: THREE.Vector3) {
@@ -165,25 +189,34 @@ function setHover(on: boolean, link = false) {
   else delete document.documentElement.dataset.gearboxHover;
 }
 
-export function Gearbox({ reducedMotion }: { reducedMotion: boolean }) {
-  const geometries = useMemo(() => buildGeometries(), []);
+/** How far the planets have travelled around the sun, radians. Read by the Director. */
+export const orbit = { angle: 0 };
+
+/** World positions of the parts the camera can follow, updated every frame. */
+export const anchors: Record<FocusTarget, THREE.Vector3> = {
+  overview: new THREE.Vector3(),
+  ring: new THREE.Vector3(),
+  sun: new THREE.Vector3(),
+  engineering: new THREE.Vector3(),
+  data: new THREE.Vector3(),
+  ai: new THREE.Vector3(),
+  build: new THREE.Vector3(),
+};
+
+export function Gearbox({ reducedMotion, lowPower }: { reducedMotion: boolean; lowPower: boolean }) {
+  const geometries = use(loadGeometries(lowPower));
   const materials = useMemo(() => createMaterials(), []);
-  useEffect(
-    () => () => {
-      disposeGeometries(geometries);
-      materials.dispose();
-    },
-    [geometries, materials],
-  );
+  useEffect(() => () => materials.dispose(), [materials]);
+  // Drawing lines are brass on the dark page and dark ink on the lit one.
+  const lit = useEffectsKey().startsWith("light");
+  const ink = lit ? "#6b4a0c" : "#c9a35e";
   const inlays = useMemo(() => PROJECT_IDS.map(() => materials.inlay.clone()), [materials]);
   useEffect(() => () => inlays.forEach((m) => m.dispose()), [inlays]);
 
   const focus = useGearboxStore((s) => s.focus);
   const callouts = useGearboxStore((s) => s.callouts);
-  // Full label on the focused part; numbered balloons on every part in "parts"
-  // mode while nothing in particular is focused.
+  // The focused part gets a leader line and its name (chat control only).
   const labelFor = (part: FocusTarget) => callouts !== "none" && focus === part;
-  const balloons = callouts === "parts" && (focus === "overview" || focus === "ring");
   const inspect = useGearboxUi((s) => s.inspect);
   const picked = inspect?.target.kind === "part" ? inspect.target.part : null;
 
@@ -220,17 +253,12 @@ export function Gearbox({ reducedMotion }: { reducedMotion: boolean }) {
     if (delay && sameTarget(pending.current, target)) return;
     window.clearTimeout(unpickTimer.current);
     const rect = gl.domElement.getBoundingClientRect();
-    // On the scroll stage the gearbox fills its section's slot; otherwise the canvas.
-    const stage = document.documentElement.dataset.gearboxStage;
-    const slot = stage ? document.querySelector(`[data-gearbox-slot="${stage}"]`) : null;
-    const b = (slot ?? gl.domElement).getBoundingClientRect();
     const show = () => {
       pending.current = null;
       useGearboxUi.getState().setInspect({
         target,
         x: e.nativeEvent.clientX - rect.left,
         y: e.nativeEvent.clientY - rect.top,
-        bounds: { left: b.left, top: b.top, right: b.right, bottom: b.bottom },
       });
       invalidate();
     };
@@ -324,21 +352,17 @@ export function Gearbox({ reducedMotion }: { reducedMotion: boolean }) {
   const sunSpin = useRef<THREE.Group>(null);
   const carrierAssembly = useRef<THREE.Group>(null);
   const plateGroup = useRef<THREE.Group>(null);
+  const housingGroup = useRef<THREE.Group>(null);
+  const roll = useRef<THREE.Group>(null);
+  const sunRoll = useRef<THREE.Group>(null);
+  const blueprintText = useRef<THREE.Group>(null);
   const planetGroups = useRef<(THREE.Group | null)[]>([]);
   const planetSpins = useRef<(THREE.Group | null)[]>([]);
   const solids = useRef(new Set<THREE.Object3D>());
   const outlines = useRef(new Set<THREE.Object3D>());
-  const blueprintOnly = useRef(new Set<THREE.Object3D>());
   const centreLineRef = useRef<THREE.LineSegments>(null);
 
-  // Damped "current" values the scene renders from.
-  const current = useRef({ rpm: 0, explode: 0, blueprint: 0, sunAngle: 0 });
-  const lookAt = useRef(new THREE.Vector3());
-  const scratch = useMemo(
-    () => ({ target: new THREE.Vector3(), position: new THREE.Vector3() }),
-    [],
-  );
-  const firstFrame = useRef(true);
+  const spin = useRef({ rpm: 0, sun: 0, scan: 1 });
 
   useEffect(() => {
     centreLineRef.current?.computeLineDistances();
@@ -350,71 +374,77 @@ export function Gearbox({ reducedMotion }: { reducedMotion: boolean }) {
   const asOutline = (o: THREE.Object3D | null) => {
     if (o) outlines.current.add(o);
   };
-  const asBlueprintOnly = (o: THREE.Object3D | null) => {
-    if (o) blueprintOnly.current.add(o);
-  };
 
   /* eslint-disable react-hooks/immutability --
      R3F's frame loop mutates three.js objects by design, outside React render.
      The React Compiler (which these rules protect) is not enabled here. */
   useFrame((state, rawDelta) => {
     const s = useGearboxStore.getState();
-    const c = current.current;
+    const { now } = film;
+    const c = spin.current;
     const dt = Math.min(rawDelta, 1 / 20);
-    const instant = reducedMotion || firstFrame.current;
-
-    // Targets. Under reduced motion the gears never spin.
-    const rpmTarget = reducedMotion ? 0 : s.rpm;
-    const blueTarget = s.mode === "blueprint" ? 1 : 0;
-    if (instant) {
-      c.rpm = rpmTarget;
-      c.explode = s.explode;
-      c.blueprint = blueTarget;
-    } else {
-      damp(c, "rpm", rpmTarget, 0.6, dt);
-      damp(c, "explode", s.explode, 0.4, dt);
-      damp(c, "blueprint", blueTarget, 0.25, dt);
-    }
 
     // Kinematics with the ring fixed: carrier ω/3, planets −ω (absolute).
-    c.sunAngle += ((c.rpm * TAU) / 60) * dt;
-    const carrierAngle = c.sunAngle / 3;
-    if (sunSpin.current) sunSpin.current.rotation.z = c.sunAngle;
+    // Under reduced motion the gears never spin.
+    if (!reducedMotion) c.sun += ((now.rpm * TAU) / 60) * dt;
+    const carrierAngle = c.sun / 3;
+    orbit.angle = carrierAngle;
+    if (sunSpin.current) sunSpin.current.rotation.z = c.sun;
     if (carrierAssembly.current) carrierAssembly.current.rotation.z = carrierAngle;
-    for (const spin of planetSpins.current) {
-      // Children of the carrier, so local spin = −ω·t − carrier angle.
-      if (spin) spin.rotation.z = -c.sunAngle - carrierAngle;
-    }
+    planetSpins.current.forEach((g, i) => {
+      // Children of the carrier, so local spin = −ω·t − carrier angle, from its meshed start.
+      if (g) g.rotation.z = (G.PLANET_ANGLES[i] ?? 0) - c.sun - carrierAngle;
+    });
+    if (roll.current) roll.current.rotation.z = now.roll;
+    if (sunRoll.current) sunRoll.current.rotation.z = now.roll;
 
     // Natural sway: a slow side-to-side yaw with a little nod, from out-of-step
-    // sines so it never looks mechanical. Full in the overview, softer when a
-    // part is in focus, none while dragging or under reduced motion.
-    const swayTarget = reducedMotion || dragging.current ? 0 : s.focus === "overview" ? 1 : 0.4;
-    if (instant) swayAmount.current = swayTarget;
-    else damp(swayAmount, "current", swayTarget, 0.8, dt);
+    // sines so it never looks mechanical. None while dragging or under reduced motion.
+    const swayTarget = reducedMotion || dragging.current ? 0 : s.focus === "overview" ? 0.7 : 0.25;
+    damp(swayAmount, "current", swayTarget, 0.8, dt);
     if (sway.current) {
       const t = state.clock.elapsedTime;
       const a = swayAmount.current;
-      sway.current.rotation.y = a * (0.11 * Math.sin(t * 0.5) + 0.035 * Math.sin(t * 1.27 + 1.3));
-      sway.current.rotation.x = a * 0.04 * Math.sin(t * 0.37 + 0.6);
+      sway.current.rotation.y = a * (0.09 * Math.sin(t * 0.4) + 0.03 * Math.sin(t * 1.07 + 1.3));
+      sway.current.rotation.x = a * 0.035 * Math.sin(t * 0.31 + 0.6);
     }
 
     // Explode along the axis.
-    const e = c.explode;
+    const e = now.explode;
     if (sunGroup.current) sunGroup.current.position.z = e * EXPLODE_TRAVEL.sun;
+    if (housingGroup.current) housingGroup.current.position.z = e * EXPLODE_TRAVEL.housing;
     if (plateGroup.current) plateGroup.current.position.z = PLATE_Z + e * EXPLODE_TRAVEL.carrier;
     if (crossGroup.current) crossGroup.current.position.z = PLATE_Z + e * EXPLODE_TRAVEL.carrier;
     for (const group of planetGroups.current) {
       if (group) group.position.z = e * EXPLODE_TRAVEL.planets;
     }
 
-    // Machined ↔ blueprint.
-    const showSolids = c.blueprint < 0.5;
-    solids.current.forEach((o) => (o.visible = showSolids));
-    blueprintOnly.current.forEach((o) => (o.visible = !showSolids));
-    outlines.current.forEach((o) => (o.visible = c.blueprint > 0.02));
-    materials.line.opacity = c.blueprint;
-    materials.centreLine.opacity = c.blueprint * 0.7;
+    // Machined ↔ blueprint: a scan line sweeps down the model, cutting the
+    // metal away and leaving the drawing. 1 = all metal, -1 = all drawing.
+    const scanTarget = s.mode === "blueprint" ? -1 : 1;
+    if (reducedMotion) c.scan = scanTarget;
+    else damp(c, "scan", scanTarget, 0.55, dt);
+    const reach = ASSEMBLY_RADIUS * 1.5;
+    materials.shared.uScan.value = c.scan > 0.985 ? 100 : c.scan < -0.985 ? -100 : c.scan * reach;
+    solids.current.forEach((o) => (o.visible = c.scan > -0.985));
+    outlines.current.forEach((o) => (o.visible = c.scan < 0.985));
+    const drawn = Math.max(0, -c.scan);
+    materials.centreLine.opacity = drawn * 0.7;
+    materials.line.color.set(ink);
+    materials.centreLine.color.set(lit ? "#424a53" : "#9aa1ab");
+    // Dial marks are pale on metal, but on the lit page's bare drawing they need ink.
+    materials.mark.color.set(lit && drawn > 0.3 ? "#30363d" : "#c9ced6");
+    if (blueprintText.current) blueprintText.current.visible = drawn > 0.6;
+
+    // Tempering: every planet has its own colour; the one in focus glows a little.
+    materials.planets.forEach((m, i) => {
+      const part = PLANETS[i];
+      const hot = s.focus === part || picked === part ? 1 : 0;
+      damp(m.uniforms.uHeat, "value", Math.min(1, now.heat + hot * 0.3), 0.4, dt);
+      damp(m.uniforms.uGlow, "value", hot * 0.12, 0.4, dt);
+    });
+    damp(materials.sun.uniforms.uGlow, "value", s.focus === "sun" || picked === "sun" ? 0.12 : 0, 0.4, dt);
+    damp(materials.cross.uniforms.uGlow, "value", s.focus === "sun" || picked === "sun" ? 0.9 : 0.25, 0.6, dt);
 
     // Project segment inlays: lit by the store (scroll, chat) or by hovering the ring.
     const inspected = useGearboxUi.getState().inspect?.target;
@@ -422,229 +452,194 @@ export function Gearbox({ reducedMotion }: { reducedMotion: boolean }) {
     inlays.forEach((m, i) => {
       const id = PROJECT_IDS[i];
       const on = s.highlightProject === id || hoveredProject === id ? 1 : 0;
-      if (instant) m.opacity = on;
+      if (reducedMotion) m.opacity = on;
       else damp(m, "opacity", on, 0.2, dt);
-      m.emissiveIntensity = m.opacity * 1.4;
     });
 
-    // Camera: preset direction from the focused part, distance fitted to the viewport.
-    const camera = state.camera as THREE.PerspectiveCamera;
-    const preset = CAMERA_PRESETS[s.focus];
-    const { target, position } = scratch;
-    if (s.focus === "sun" && sunGroup.current) sunGroup.current.getWorldPosition(target);
-    else if (isPlanet(s.focus)) {
-      const group = planetGroups.current[PLANET_INDEX[s.focus]];
-      if (group) group.getWorldPosition(target);
-    } else target.set(0, 0, 0);
-    const overall = s.focus === "overview" || s.focus === "ring";
-    const radius = ASSEMBLY_RADIUS * (overall ? Math.hypot(1, e * 0.6) : 1);
-    position.copy(preset.direction);
-    if (s.focus === "overview") position.lerp(EXPLODED_DIRECTION, e).normalize();
-    position.multiplyScalar(fitDistance(radius, camera) * preset.zoom * 1.06).add(target);
-    if (instant) {
-      camera.position.copy(position);
-      lookAt.current.copy(target);
-    } else {
-      damp3(camera.position, position, 0.55, dt);
-      damp3(lookAt.current, target, 0.4, dt);
-    }
-    camera.lookAt(lookAt.current);
-    firstFrame.current = false;
+    // Where each part is now, for the camera.
+    sunGroup.current?.getWorldPosition(anchors.sun);
+    PLANETS.forEach((part, i) => planetGroups.current[i]?.getWorldPosition(anchors[part]));
   });
   /* eslint-enable react-hooks/immutability */
 
+  const shadow = { castShadow: true, receiveShadow: true };
   return (
     <group ref={sway} scale={SCALE}>
       {/* The rotor takes the visitor's drag rotation; everything turns with it. */}
       <group ref={rotor}>
-        {/* Ring gear: fixed. Carries the 7 project segments. */}
-        <group>
-          <mesh
-            ref={asSolid}
-            geometry={geometries.ring}
-            material={materials.ring}
-            onPointerOver={onRingHover}
-            onPointerMove={onRingHover}
-            onPointerOut={onPartOut}
-            onClick={onRingClick}
-            {...grip}
-          />
-          <lineSegments ref={asOutline} geometry={geometries.ringEdges} material={materials.line} />
-          {/* Never drawn (material hidden), only hit-tested; hidden with the solids in blueprint mode. */}
-          <mesh
-            ref={asSolid}
-            geometry={geometries.ringHoverZone}
-            position={[0, 0, RING_HOVER_Z]}
-            onPointerOver={onRingHover}
-            onPointerMove={onRingHover}
-            onPointerOut={onPartOut}
-            onClick={onRingClick}
-            {...grip}
-          >
-            <meshBasicMaterial visible={false} side={THREE.DoubleSide} />
-          </mesh>
-          {indexLines.map((line, i) => (
+        {/* Turning the whole assembly like a dial to bring a project round. */}
+        <group ref={roll}>
+          {/* Ring gear: fixed. Carries the 7 project segments. */}
+          <group>
             <mesh
-              key={i}
-              geometry={geometries.indexLine}
-              material={materials.indexLine}
-              position={line.position}
-              rotation={[0, 0, line.rotation]}
+              ref={asSolid}
+              geometry={geometries.ring}
+              material={materials.ring}
+              onPointerOver={onRingHover}
+              onPointerMove={onRingHover}
+              onPointerOut={onPartOut}
+              onClick={onRingClick}
+              {...grip}
+              {...shadow}
             />
-          ))}
-          {geometries.segments.map((geometry, i) => (
+            <lineSegments ref={asOutline} geometry={geometries.ringEdges} material={materials.line} />
+            {/* Never drawn (material hidden), only hit-tested; hidden with the solids in blueprint mode. */}
             <mesh
-              key={PROJECT_IDS[i]}
-              geometry={geometry}
-              material={inlays[i]}
-              position={[0, 0, FRONT + 0.02]}
-            />
-          ))}
-          {segmentLabels.map((label) => (
-            <Text
-              key={label.id}
-              font={FONT}
-              characters={GLYPHS}
-              fontSize={1.15}
-              color="#9a9fa5"
-              anchorX="center"
-              anchorY="middle"
-              position={label.position}
-              rotation={[0, 0, label.rotation]}
+              ref={asSolid}
+              geometry={geometries.ringHoverZone}
+              position={[0, 0, RING_HOVER_Z]}
+              onPointerOver={onRingHover}
+              onPointerMove={onRingHover}
+              onPointerOut={onPartOut}
+              onClick={onRingClick}
+              {...grip}
             >
-              {label.n}
-            </Text>
-          ))}
-          {labelFor("ring") ? (
-            <Callout position={[0, 26.4, FRONT]} label={`Ring · The work · ${PROJECT_IDS.length} projects`} />
-          ) : null}
-        </group>
-
-        {/* Carrier assembly: turns at ω/3 and holds the four planets. */}
-        <group ref={carrierAssembly}>
-          <group ref={plateGroup} position={[0, 0, PLATE_Z]}>
-            <mesh ref={asSolid} geometry={geometries.carrier} material={materials.carrier} {...blocker} />
-            <mesh ref={asSolid} geometry={geometries.knurl} material={materials.knurl} {...blocker} />
-            <lineSegments ref={asOutline} geometry={geometries.carrierEdges} material={materials.line} />
-            {BOLT_ANGLES.map((a) => (
+              <meshBasicMaterial visible={false} side={THREE.DoubleSide} />
+            </mesh>
+            <instancedMesh ref={placeTicks} args={[geometries.tick, materials.mark, TICK_COUNT]} raycast={noRaycast} />
+            {geometries.segments.map((geometry, i) => (
               <mesh
-                key={a}
-                ref={asSolid}
-                geometry={geometries.bolt}
-                material={materials.bolt}
-                position={[19.2 * Math.cos(a), 19.2 * Math.sin(a), G.CARRIER_THICKNESS / 2]}
-                rotation={[0, 0, a]}
+                key={PROJECT_IDS[i]}
+                geometry={geometry}
+                material={inlays[i]}
+                position={[0, 0, FRONT + 0.03]}
+                raycast={noRaycast}
               />
             ))}
-            {planetPositions.map(([x, y]) => (
-              <mesh
-                key={`pin-${x}-${y}`}
-                ref={asSolid}
-                geometry={geometries.pin}
-                material={materials.bolt}
-                position={[x, y, -PLATE_Z + 0.05]}
-              />
+            {segmentLabels.map((label) => (
+              <Text
+                key={label.id}
+                font={FONT}
+                characters={GLYPHS}
+                fontSize={1.25}
+                color="#d6dae0"
+                anchorX="center"
+                anchorY="middle"
+                position={label.position}
+                rotation={[0, 0, label.rotation]}
+              >
+                {label.n}
+              </Text>
             ))}
+            {labelFor("ring") ? <Callout position={[0, 26.4, FRONT]} label={`The work: ${PROJECT_IDS.length} projects`} /> : null}
           </group>
 
-          {planets.map(({ part, x, y }, i) => (
-            <group
-              key={part}
-              ref={(g) => {
-                planetGroups.current[i] = g;
+          <group ref={housingGroup}>
+            <mesh ref={asSolid} geometry={geometries.housing} material={materials.housing} {...blocker} {...shadow} />
+            <lineSegments ref={asOutline} geometry={geometries.housingEdges} material={materials.line} />
+            <instancedMesh
+              ref={(m) => {
+                placeBolts(m);
+                asSolid(m);
               }}
-              position={[x, y, 0]}
-            >
-              <group
-                ref={(g) => {
-                  planetSpins.current[i] = g;
-                }}
-              >
+              args={[geometries.bolt, materials.bolt, BOLT_COUNT]}
+              raycast={noRaycast}
+            />
+          </group>
+
+          {/* Carrier assembly: turns at ω/3 and holds the four planets. */}
+          <group ref={carrierAssembly}>
+            <group ref={plateGroup} position={[0, 0, PLATE_Z]}>
+              <mesh ref={asSolid} geometry={geometries.carrier} material={materials.carrier} {...blocker} {...shadow} />
+              <lineSegments ref={asOutline} geometry={geometries.carrierEdges} material={materials.line} />
+              {planets.map(({ part, x, y }) => (
                 <mesh
+                  key={part}
                   ref={asSolid}
-                  geometry={geometries.planet}
-                  material={picked === part ? materials.steelHover : materials.steel}
-                  userData={{ part: part }}
-                  {...partEvents}
+                  geometry={geometries.pin}
+                  material={materials.bolt}
+                  position={[x, y, -PLATE_Z - 0.2]}
+                  raycast={noRaycast}
                 />
-                <lineSegments ref={asOutline} geometry={geometries.planetEdges} material={materials.line} />
-                {picked === part ? (
-                  <lineSegments geometry={geometries.planetEdges} material={materials.hoverLine} scale={PROUD} />
-                ) : null}
-              </group>
-              <mesh ref={asSolid} geometry={geometries.pinNut} material={materials.bolt} position={[0, 0, FRONT]} />
-              {labelFor(part) ? (
-                <Callout position={[0, 0, FRONT + 0.5]} label={partLabel(part)} />
-              ) : balloons ? (
-                <Callout position={[0, 0, FRONT + 0.5]} label={partCode(part)} balloon />
-              ) : null}
+              ))}
             </group>
-          ))}
+
+            {planets.map(({ part, x, y }, i) => (
+              <group
+                key={part}
+                ref={(g) => {
+                  planetGroups.current[i] = g;
+                }}
+                position={[x, y, 0]}
+              >
+                <group
+                  ref={(g) => {
+                    planetSpins.current[i] = g;
+                  }}
+                >
+                  <mesh
+                    ref={asSolid}
+                    geometry={geometries.planets[i]}
+                    material={materials.planets[i]}
+                    userData={{ part }}
+                    {...partEvents}
+                    {...shadow}
+                  />
+                  <lineSegments ref={asOutline} geometry={geometries.planetEdges[i]} material={materials.line} />
+                  {picked === part ? (
+                    <lineSegments geometry={geometries.planetEdges[i]} material={materials.hoverLine} scale={PROUD} />
+                  ) : null}
+                </group>
+                <mesh ref={asSolid} geometry={geometries.pinCap} material={materials.cross} position={[0, 0, FRONT]} raycast={noRaycast} />
+                {labelFor(part) ? <Callout position={[0, 0, FRONT + 0.5]} label={partLabel(part)} /> : null}
+              </group>
+            ))}
+          </group>
         </group>
 
         {/* The cross: on a stationary centre boss behind the sun, so it stays upright
-            while everything turns around it. Seen from the front through the sun bore. */}
+            while everything turns around it (outside the dial roll, too). */}
         <group ref={crossGroup} position={[0, 0, PLATE_Z]}>
           <mesh ref={asSolid} geometry={geometries.crossDisc} material={materials.carrier} {...blocker} />
           <lineSegments ref={asOutline} geometry={geometries.crossDiscEdges} material={materials.line} />
           <group position={[0, 0, CROSS_Z]}>
-            <mesh
-              ref={asSolid}
-              geometry={geometries.cross}
-              material={picked === "sun" ? materials.brassHover : materials.brass}
-              userData={{ part: "sun" }}
-              {...partEvents}
-            />
+            <mesh ref={asSolid} geometry={geometries.cross} material={materials.cross} userData={{ part: "sun" }} {...partEvents} />
             <lineSegments ref={asOutline} geometry={geometries.crossEdges} material={materials.line} />
-            {picked === "sun" ? (
-              <lineSegments geometry={geometries.crossEdges} material={materials.hoverLine} scale={PROUD} />
-            ) : null}
           </group>
         </group>
 
         {/* Sun gear: brass, engraved EPH 2:8. Faith at the centre. */}
         <group ref={sunGroup}>
-          <group ref={sunSpin}>
-            <mesh
-              ref={asSolid}
-              geometry={geometries.sun}
-              material={picked === "sun" ? materials.brassHover : materials.brass}
-              userData={{ part: "sun" }}
-              {...partEvents}
-            />
-            <lineSegments ref={asOutline} geometry={geometries.sunEdges} material={materials.line} />
-            {picked === "sun" ? (
-              <lineSegments geometry={geometries.sunEdges} material={materials.hoverLine} scale={PROUD} />
-            ) : null}
-            <Text
-              font={FONT}
-              characters={GLYPHS}
-              fontSize={1.1}
-              letterSpacing={0.06}
-              color="#8c6b32"
-              anchorX="center"
-              anchorY="middle"
-              position={[0, -5.95, FRONT + 0.03]}
-            >
-              EPH 2:8
-            </Text>
+          <group ref={sunRoll}>
+            <group ref={sunSpin}>
+              <mesh
+                ref={asSolid}
+                geometry={geometries.sun}
+                material={materials.sun}
+                userData={{ part: "sun" }}
+                {...partEvents}
+                {...shadow}
+              />
+              <lineSegments ref={asOutline} geometry={geometries.sunEdges} material={materials.line} />
+              {picked === "sun" ? (
+                <lineSegments geometry={geometries.sunEdges} material={materials.hoverLine} scale={PROUD} />
+              ) : null}
+              <Text
+                font={FONT}
+                characters={GLYPHS}
+                fontSize={1.35}
+                letterSpacing={0.06}
+                color="#4a3208"
+                anchorX="center"
+                anchorY="middle"
+                position={[0, -8.1, FRONT + 0.03]}
+              >
+                EPH 2:8
+              </Text>
+            </group>
           </group>
-          {labelFor("sun") ? (
-            <Callout position={[0, 0, FRONT + 0.5]} label={partLabel("sun")} />
-          ) : balloons ? (
-            <Callout position={[0, 0, FRONT + 0.5]} label={partCode("sun")} balloon />
-          ) : null}
+          {labelFor("sun") ? <Callout position={[0, 0, FRONT + 0.5]} label={partLabel("sun")} /> : null}
         </group>
 
         {/* Blueprint extras: dash-dot centre lines and two dimension callouts. */}
         <lineSegments ref={centreLineRef} geometry={geometries.centreLines} material={materials.centreLine} />
         <lineSegments ref={asOutline} geometry={geometries.dims} material={materials.line} />
-        <group ref={asBlueprintOnly} visible={false}>
-          <Text font={FONT} characters={GLYPHS} fontSize={1.5} color="#c9a35e" anchorX="center" anchorY="bottom" position={[0, 30.6, FRONT + 0.4]}>
+        <group ref={blueprintText} visible={false}>
+          <Text font={FONT} characters={GLYPHS} fontSize={1.6} color={ink} anchorX="center" anchorY="bottom" position={[0, 35, FRONT + 0.4]}>
             Ø48
           </Text>
-          <Text font={FONT} characters={GLYPHS} fontSize={1.4} color="#c9a35e" anchorX="left" anchorY="middle" position={[17, 13.2, FRONT + 0.4]}>
-            Z=24
+          <Text font={FONT} characters={GLYPHS} fontSize={1.4} color={ink} anchorX="left" anchorY="middle" position={[17, 13.2, FRONT + 0.4]}>
+            Z=36
           </Text>
         </group>
       </group>
@@ -652,13 +647,9 @@ export function Gearbox({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
+const noRaycast = () => undefined;
+
 /** Callout text comes from the About "How the parts fit" list (one source of truth). */
 function partLabel(part: GearPartId): string {
-  const row = about.parts.find((p) => p.part === part);
-  return row ? `${row.code} · ${row.name}` : part;
-}
-
-/** Balloon text: just the part number, as on an assembly drawing. */
-function partCode(part: GearPartId): string {
-  return about.parts.find((p) => p.part === part)?.code ?? part;
+  return about.parts.find((p) => p.part === part)?.name ?? part;
 }

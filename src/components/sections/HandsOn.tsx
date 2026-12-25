@@ -1,47 +1,29 @@
-import { Section } from "@/components/layout/Section";
-import { SectionHeader } from "@/components/layout/SectionHeader";
-import { Photo } from "@/components/ui/Photo";
+import { Scene, Title } from "@/components/layout/Scene";
 import { Todo } from "@/components/ui/Todo";
 import { handsOn } from "@/content/handsOn";
+import { getSection } from "@/content/site";
 import { isPending } from "@/content/types";
 
+/** The gearbox turns into its own engineering drawing beside this section. */
 export function HandsOn() {
   return (
-    <Section id="hands-on">
-      <SectionHeader
-        id="hands-on"
-        aside={
-          // The gearbox reassembles here as a blueprint drawing (StageDirector).
-          <div aria-hidden="true" data-gearbox-slot="hands-on" className="gearbox-slot-optional mt-4 size-40 shrink-0 lg:-mb-14" />
-        }
-      />
-      <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        {handsOn.tiles.map((tile, i) => (
-          <li key={tile.label} data-reveal style={{ "--reveal-index": i } as React.CSSProperties}>
-            <div className="photo-host machined-card lift-card flex h-full flex-col overflow-hidden">
-              {tile.image ? (
-                <Photo photo={tile.image} sizes="(min-width: 1280px) 22vw, (min-width: 640px) 46vw, 100vw" className="aspect-[4/3]" />
-              ) : null}
-              <div className="flex flex-1 flex-col gap-3 p-6">
-                <p className="eyebrow text-brass">{tile.label}</p>
-                <h3 className="font-display text-h3 font-semibold text-bone">{tile.title}</h3>
-                {tile.lines.map((line) =>
-                  isPending(line) ? (
-                    <Todo key={line.note} item={line} />
-                  ) : (
-                    <p key={line} className="text-concrete">
-                      {line}
-                    </p>
-                  ),
-                )}
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-10 max-w-measure text-concrete" data-reveal>
-        {handsOn.closing}
-      </p>
-    </Section>
+    <Scene id="hands-on" tone="straw" className="pb-[30svh]">
+      <div data-shot="hands-on" className="pt-[52svh] wide:flex wide:min-h-[120svh] wide:items-center wide:pt-0">
+        <div data-ui className="plate shade wide:w-[46%]">
+          <Title id="hands-on">{getSection("hands-on").title}</Title>
+          <p className="mt-6 max-w-[40ch] text-lead text-concrete">{handsOn.closing}</p>
+          <ul className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2">
+            {handsOn.tiles.map((tile) => (
+              <li key={tile.label}>
+                <h3 className="font-display text-h4 font-semibold text-bone">{tile.title.replace(/\.$/, "")}</h3>
+                <div className="mt-2 space-y-2 text-concrete">
+                  {tile.lines.map((line) => (isPending(line) ? <Todo key={line.note} item={line} /> : <p key={line}>{line}</p>))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Scene>
   );
 }

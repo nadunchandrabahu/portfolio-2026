@@ -1,77 +1,57 @@
 import Image from "next/image";
-import { Section } from "@/components/layout/Section";
-import { SectionHeader } from "@/components/layout/SectionHeader";
-import { about } from "@/content/about";
+import { Scene, Title } from "@/components/layout/Scene";
+import { about, type GearPartId } from "@/content/about";
+import { getSection } from "@/content/site";
+
+/** Each part keeps its own colour on the temper scale, on the page and on the gearbox. */
+const PART_TONES: Record<GearPartId, string> = {
+  engineering: "tone-straw",
+  data: "tone-bronze",
+  ai: "tone-violet",
+  build: "tone-blue",
+  sun: "tone-straw",
+};
 
 export function About() {
   return (
-    <Section id="about" className="bg-cast">
-      <SectionHeader id="about" />
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-16">
-        <div>
-          <div className="sm:grid sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-x-8">
+    <Scene id="about" tone="violet">
+      <div data-shot="about" className="pt-[48svh] wide:flex wide:min-h-[125svh] wide:items-center wide:pt-0">
+        <div data-ui className="plate shade wide:w-[44%]">
+          <Title id="about">{getSection("about").title}</Title>
+          <div className="mt-8 max-w-measure space-y-5">
             <Image
               src={about.portrait.src}
               alt={about.portrait.alt}
               width={about.portrait.width}
               height={about.portrait.height}
-              sizes="120px"
-              data-reveal
-              className="mb-6 size-24 rounded-machined border border-steel-line object-cover shadow-machined sm:mb-0 sm:size-30"
+              sizes="112px"
+              className="mb-7 size-28 rounded-full object-cover"
             />
-            <div className="max-w-measure space-y-5 text-bone">
-              {about.paragraphs.map((p) => (
-                <p key={p.slice(0, 32)} data-reveal>
-                  {p}
-                </p>
-              ))}
-            </div>
-          </div>
-
-          <h3 className="eyebrow mt-14 text-concrete" data-reveal>
-            {about.partsTitle}
-          </h3>
-          {/* Each row is a button: hovering or focusing it brings that part of the
-              gearbox forward (StageDirector, desktop). */}
-          <ol className="mt-4 border-t border-steel-line">
-            {about.parts.map((part, i) => (
-              <li
-                key={part.code}
-                data-reveal
-                style={{ "--reveal-index": i } as React.CSSProperties}
-                className="border-b border-steel-line"
-              >
-                <button
-                  type="button"
-                  data-part={part.part}
-                  className="grid w-full grid-cols-[4.5rem_1fr] gap-x-4 gap-y-1 px-2 py-4 text-left transition-colors hover:bg-machined/60 focus-visible:bg-machined/60 sm:grid-cols-[4.5rem_14rem_1fr]"
-                >
-                  <span className="font-mono text-small text-brass">{part.code}</span>
-                  <span className="font-display font-semibold text-bone">{part.name}</span>
-                  <span className="col-start-2 text-concrete sm:col-start-3">{part.line}</span>
-                </button>
-              </li>
+            {about.paragraphs.map((p, i) => (
+              <p key={p.slice(0, 32)} className={i === 0 ? "text-lead text-bone" : "text-concrete"}>
+                {p}
+              </p>
             ))}
-          </ol>
-        </div>
-
-        {/* The exploded 3D gearbox (with part balloons) sits in this slot on desktop.
-            The blueprint drawing stands in without the 3D stage. */}
-        <div aria-hidden="true" className="hidden lg:block">
-          <div data-gearbox-slot="about" className="sticky top-28">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG; nothing for next/image to optimise */}
-            <img
-              src="/drawings/gearbox-blueprint.svg"
-              alt=""
-              width={620}
-              height={620}
-              loading="lazy"
-              decoding="async"
-              className="gearbox-slot-fallback h-auto w-full opacity-90"
-            />
           </div>
         </div>
       </div>
-    </Section>
+
+      {/* How the parts fit: the camera visits each gear as its name goes by. */}
+      <h3 className="sr-only">{about.partsTitle}</h3>
+      <ol>
+        {about.parts.map((part) => (
+          <li
+            key={part.part}
+            data-shot={`part-${part.part}`}
+            className={`flex min-h-[92svh] items-end pb-[14svh] wide:min-h-[100svh] wide:items-center wide:pb-0 ${PART_TONES[part.part]}`}
+          >
+            <div data-ui className="shade wide:w-[48%]">
+              <h4 className="display text-[clamp(2.1rem,1.1rem+4.2vw,5.2rem)] leading-[0.98] text-brass">{part.name}</h4>
+              <p className="mt-5 max-w-[30ch] text-lead text-bone">{part.line}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Scene>
   );
 }

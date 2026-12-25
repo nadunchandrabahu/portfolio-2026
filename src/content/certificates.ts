@@ -101,6 +101,5 @@ export const certificates: Certificate[] = [
 ];
 
 export const certificatesIntro = {
-  eyebrow: "Online credentials",
   title: "Certifications",
 };

@@ -28,10 +28,10 @@ export const parseEffects = (value: string | null | undefined): Effects => ({
 
 /** Browser UI colour (the page background) for each combination. */
 export const THEME_COLORS: Record<EffectsKey, string> = {
-  dark: "#0f1011",
-  light: "#d9dee3",
-  rain: "#1b2025",
-  "light rain": "#c5ccd3",
+  dark: "#07080a",
+  light: "#dfe4e9",
+  rain: "#12161b",
+  "light rain": "#c2cad2",
 };
 
 /**

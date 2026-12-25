@@ -62,7 +62,7 @@ export function EmailBlock() {
     <div className="flex flex-col items-start gap-4">
       <a
         href={hydrated ? `mailto:${fullAddress()}` : undefined}
-        className="display-expanded break-all text-[clamp(1.5rem,1rem+2.6vw,3.25rem)] font-bold text-bone transition-colors hover:text-brass"
+        className="display text-[clamp(1.45rem,min(6.2vw,1rem+3vw),3.9rem)] leading-tight break-all text-brass transition-colors hover:text-bone"
       >
         {display}
       </a>
@@ -71,7 +71,7 @@ export function EmailBlock() {
           <button
             type="button"
             onClick={copy}
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-steel-line px-4 font-mono text-mono-label uppercase tracking-[0.08em] text-bone transition-colors hover:border-brass hover:text-brass"
+            className="btn btn-line"
           >
             {copied ? (
               <Check aria-hidden="true" className="size-4" />
@@ -80,7 +80,7 @@ export function EmailBlock() {
             )}
             Copy email
           </button>
-          <span role="status" aria-live="polite" className="font-mono text-mono-label text-concrete">
+          <span role="status" aria-live="polite" className="text-small text-concrete">
             {copied ? "Copied" : ""}
           </span>
         </div>

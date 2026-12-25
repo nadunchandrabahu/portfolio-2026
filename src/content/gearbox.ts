@@ -69,9 +69,9 @@ export function projectDetail(id: ProjectId): GearDetail | null {
   const project = projects.find((p) => p.id === id);
   if (!project) return null;
   return {
-    code: `Ring · ${project.index}`,
+    code: `Project ${project.index}`,
     name: project.title,
-    line: project.result ?? project.eyebrow,
+    line: project.result ?? project.category,
     groups: [{ label: "Built with", items: project.tech }],
   };
 }

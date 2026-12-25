@@ -2,7 +2,7 @@ import { pending, type Pending } from "./types";
 
 export const SECTION_IDS = [
   "hero",
-  "work",
+  "projects",
   "about",
   "hands-on",
   "skills",
@@ -14,28 +14,20 @@ export type SectionId = (typeof SECTION_IDS)[number];
 
 type Section = {
   id: SectionId;
-  number: string;
-  label: string;
   title: string;
   /** Short label when the section appears in the nav. */
   nav?: string;
 };
 
 export const sections: readonly Section[] = [
-  { id: "hero", number: "01", label: "Hero", title: "Nadun Chandrabahu" },
-  { id: "work", number: "02", label: "Selected work", title: "Selected work", nav: "Work" },
-  { id: "about", number: "03", label: "About", title: "About", nav: "About" },
-  { id: "hands-on", number: "04", label: "Off the keyboard", title: "Off the keyboard" },
-  { id: "skills", number: "05", label: "Toolbox", title: "Toolbox" },
-  {
-    id: "experience",
-    number: "06",
-    label: "Experience",
-    title: "Experience",
-    nav: "Experience",
-  },
-  { id: "education", number: "07", label: "Education", title: "Education", nav: "Education" },
-  { id: "contact", number: "08", label: "Contact", title: "Get in touch", nav: "Contact" },
+  { id: "hero", title: "Nadun Chandrabahu" },
+  { id: "projects", title: "Projects", nav: "Projects" },
+  { id: "about", title: "About", nav: "About" },
+  { id: "hands-on", title: "Off the keyboard" },
+  { id: "skills", title: "Toolbox" },
+  { id: "experience", title: "Experience", nav: "Experience" },
+  { id: "education", title: "Education", nav: "Education" },
+  { id: "contact", title: "Get in touch", nav: "Contact" },
 ];
 
 export const getSection = (id: SectionId): Section => {
@@ -50,7 +42,7 @@ export const site = {
 
   // TODO(nadun): Content.md says "Data Scientist"; confirm the wording.
   role: "Data scientist and AI engineer",
-  eyebrow: "Sydney, AU — Data science · AI engineering",
+  tagline: "Data science and AI engineering, Sydney",
   heroLine:
     "Scientist & Engineer by training, builder by habit: I take AI from model to production, with automations, web apps and mobile apps that are live today.",
   availability: "Currently in Sydney, open to data and AI roles.",

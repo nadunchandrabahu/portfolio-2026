@@ -4,7 +4,7 @@ import { degrees } from "@/content/education";
 import { experience } from "@/content/experience";
 import { handsOn } from "@/content/handsOn";
 import { interests } from "@/content/interests";
-import { projects } from "@/content/projects";
+import { LINK_KEYS, LINK_LABELS, projects, publicLinks } from "@/content/projects";
 import { site } from "@/content/site";
 import { skillDrawers } from "@/content/skills";
 import { confirmed, isPending } from "@/content/types";
@@ -56,12 +56,15 @@ export function buildKnowledge(): string {
       .map((p) => {
         const description = confirmed(p.description);
         const links = [
-          typeof p.links.live === "string" ? `Live site: ${p.links.live}` : null,
-          typeof p.links.github === "string" ? `GitHub: ${p.links.github}` : null,
-        ].filter((l): l is string => l !== null);
+          ...publicLinks(p).map((l) => `${l.label}: ${l.href}`),
+          ...LINK_KEYS.flatMap((key) => {
+            const link = p.links[key];
+            return typeof link === "object" && "unavailable" in link ? [`${LINK_LABELS[key]}: ${link.unavailable}`] : [];
+          }),
+        ];
         return [
           `### ${p.index} · ${p.title}`,
-          `${p.eyebrow}.`,
+          `${p.category}.`,
           ...description,
           p.team ?? null,
           p.tech.length ? `Tech: ${p.tech.join(", ")}.` : null,

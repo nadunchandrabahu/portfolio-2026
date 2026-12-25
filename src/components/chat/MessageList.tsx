@@ -58,20 +58,20 @@ export function MessageList({
     <div className="flex flex-col gap-5">
       {messages.map((m) =>
         m.role === "visitor" ? (
-          <div key={m.id} className="ml-10 self-end rounded-machined bg-machined px-3.5 py-2.5 text-small text-bone">
+          <div key={m.id} className="ml-10 self-end rounded-frame bg-machined px-3.5 py-2.5 text-small text-bone">
             <span className="sr-only">You: </span>
             {m.text}
           </div>
         ) : (
-          <div key={m.id} className="mr-4 border-l-2 border-brass pl-3.5 text-small leading-relaxed text-bone">
+          <div key={m.id} className="mr-4 border-l-2 border-brass pl-3.5 text-small leading-relaxed wrap-anywhere text-bone">
             <span className="sr-only">Assistant: </span>
             <ReplyText text={m.text} />
-            {m.receipt ? <p className="mt-2 font-mono text-[11px] tracking-[0.04em] text-concrete">{m.receipt}</p> : null}
+            {m.receipt ? <p className="mt-2 font-mono text-[12px] text-concrete">{m.receipt}</p> : null}
           </div>
         ),
       )}
       {pending ? (
-        <p className="flex items-center gap-2 font-mono text-[12px] text-concrete">
+        <p className="flex items-center gap-2 text-fine text-concrete">
           machining
           <span aria-hidden="true" className="machining-ticks">
             <i />

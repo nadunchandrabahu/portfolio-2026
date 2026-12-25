@@ -139,7 +139,7 @@ export function ChatPanel({
         <button
           type="button"
           onClick={() => onMinimise(false)}
-          className="flex min-h-11 items-center gap-3 rounded-machined border border-steel-line bg-cast px-4 font-mono text-mono-label tracking-[0.08em] text-bone uppercase shadow-machined"
+          className="flex min-h-11 items-center gap-3 rounded-full border border-steel-line bg-cast px-5 text-small font-medium text-bone shadow-panel"
         >
           <span aria-hidden="true" className="status-lamp" />
           Digital Nadun
@@ -159,10 +159,10 @@ export function ChatPanel({
       aria-modal={modal || undefined}
       aria-labelledby={titleId}
       onKeyDown={onPanelKeyDown}
-      className="chat-panel fixed z-[60] flex flex-col border border-steel-line bg-cast text-bone shadow-machined"
+      className="chat-panel fixed z-[60] flex flex-col overflow-hidden border border-steel-line bg-cast text-bone shadow-panel"
     >
-      <header className="flex items-center justify-between gap-3 border-b border-steel-line px-4 py-3">
-        <h2 id={titleId} className="flex items-center gap-2.5 font-mono text-mono-label tracking-[0.12em] uppercase">
+      <header className="flex items-center justify-between gap-3 border-b border-steel-line px-4 py-1.5">
+        <h2 id={titleId} className="flex items-center gap-2.5 font-display text-[1.05rem] font-semibold">
           <span aria-hidden="true" className="status-lamp" />
           Digital Nadun
         </h2>
@@ -170,7 +170,7 @@ export function ChatPanel({
           <button
             type="button"
             onClick={() => onMinimise(true)}
-            className="hidden size-9 items-center justify-center rounded-sm text-concrete hover:text-bone lg:inline-flex"
+            className="hidden size-11 items-center justify-center rounded-full text-concrete hover:text-bone lg:inline-flex"
           >
             <Minus aria-hidden="true" className="size-4" />
             <span className="sr-only">Minimise</span>
@@ -178,7 +178,7 @@ export function ChatPanel({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex size-9 items-center justify-center rounded-sm text-concrete hover:text-bone"
+            className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-concrete hover:text-bone"
           >
             <X aria-hidden="true" className="size-4" />
             <span className="sr-only">Close</span>
@@ -207,11 +207,11 @@ export function ChatPanel({
       >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-baseline gap-2">
-            <label htmlFor={inputId} className="font-mono text-[11px] tracking-[0.08em] text-concrete uppercase">
+            <label htmlFor={inputId} className="text-fine text-concrete">
               Your question
             </label>
             {draft.length >= COUNTER_FROM ? (
-              <span className={`font-mono text-[11px] ${remaining < 20 ? "text-brass" : "text-concrete"}`}>
+              <span className={`font-mono text-[12px] ${remaining < 20 ? "text-brass" : "text-concrete"}`}>
                 {draft.length}/{MESSAGE_MAX}
               </span>
             ) : null}
@@ -219,7 +219,7 @@ export function ChatPanel({
           {/* Humour: how much wit goes into the replies. At 0% the answers
               are plain; the wit builds gradually from there. */}
           <div className="flex items-center gap-2" title="How witty the replies are. 0%: straight answers.">
-            <label htmlFor={humourId} className="font-mono text-[11px] tracking-[0.08em] text-concrete uppercase">
+            <label htmlFor={humourId} className="text-fine text-concrete">
               Humour
             </label>
             <input
@@ -237,7 +237,7 @@ export function ChatPanel({
             <output
               htmlFor={humourId}
               aria-hidden="true"
-              className={`w-8 text-right font-mono text-[11px] tabular-nums ${humour > HUMOUR_PLAIN_MAX ? "text-brass" : "text-concrete"}`}
+              className={`w-8 text-right font-mono text-[12px] tabular-nums ${humour > HUMOUR_PLAIN_MAX ? "text-brass" : "text-concrete"}`}
             >
               {humour}%
             </output>
@@ -255,20 +255,20 @@ export function ChatPanel({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onInputKeyDown}
-            className="min-h-11 flex-1 resize-none rounded-sm border border-steel-line bg-graphite px-3 py-2 text-[1rem] text-bone placeholder:text-concrete/70 focus-visible:border-brass lg:text-small"
+            className="min-h-11 flex-1 resize-none rounded-frame border border-steel-line bg-graphite px-3 py-2 text-[1rem] text-bone placeholder:text-concrete/70 focus-visible:border-brass lg:text-small"
             placeholder="Ask about a project, a skill, or the gearbox"
           />
           <button
             type="submit"
             disabled={pending || draft.trim() === ""}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm bg-brass text-graphite transition hover:brightness-110 disabled:opacity-40"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-brass text-graphite transition hover:brightness-110 disabled:opacity-40"
           >
             <ArrowUp aria-hidden="true" className="size-5" />
             <span className="sr-only">Send</span>
           </button>
         </div>
         {/* TODO(nadun): add "Chats aren't stored" once n8n execution saving is off (CHATBOT_SETUP.md). */}
-        <p className="mt-2 text-[12px] text-concrete">AI assistant. It can be wrong; check anything important with Nadun.</p>
+        <p className="mt-2 text-fine text-concrete">AI assistant. It can be wrong; check anything important with Nadun.</p>
       </form>
     </section>
   );

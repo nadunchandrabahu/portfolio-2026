@@ -29,6 +29,14 @@ describe("ChatRequest", () => {
   });
 });
 
+describe("renamed sections", () => {
+  it('sends the old "work" section name to Projects (n8n still uses it)', () => {
+    expect(parseChatResponse({ reply: "Hi", actions: [{ type: "scrollTo", section: "work" }] })?.actions).toEqual([
+      { type: "scrollTo", section: "projects" },
+    ]);
+  });
+});
+
 describe("ChatResponse humour", () => {
   it("keeps a reply's humour setting, snapped to 5% steps and 0-100", () => {
     expect(parseChatResponse({ reply: "Hi", humour: 80 })?.humour).toBe(80);

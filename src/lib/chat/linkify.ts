@@ -1,14 +1,18 @@
 /**
  * Replies render as plain text (never HTML). Paragraphs split on blank lines,
- * and only URLs on this site, GitHub or LinkedIn become links; any other URL
- * stays as text. CLAUDE.md 8.5.
+ * and only URLs on this site, GitHub or LinkedIn, or exactly one of the project
+ * links the site already shows (an App Store page, a live site), become links.
+ * Any other URL stays as text. CLAUDE.md 8.5.
  */
+
+import { projects, publicLinks } from "@/content/projects";
 
 export type Segment = { text: string; href?: string; external?: boolean };
 
 const URL_PATTERN = /https?:\/\/[^\s<>"'`]+/g;
 const TRAILING = /[.,;:!?)\]]+$/;
 const ALLOWED_HOSTS = ["github.com", "www.github.com", "linkedin.com", "www.linkedin.com"];
+const PROJECT_URLS = new Set(projects.flatMap(publicLinks).map((link) => new URL(link.href).href));
 
 function linkFor(candidate: string, ownHost: string): Segment | null {
   let url: URL;
@@ -19,7 +23,7 @@ function linkFor(candidate: string, ownHost: string): Segment | null {
   }
   if (url.protocol !== "https:" && !(url.protocol === "http:" && url.host === ownHost)) return null;
   if (url.host === ownHost) return { text: candidate, href: url.pathname + url.search + url.hash };
-  if (ALLOWED_HOSTS.includes(url.host)) return { text: candidate, href: url.href, external: true };
+  if (ALLOWED_HOSTS.includes(url.host) || PROJECT_URLS.has(url.href)) return { text: candidate, href: url.href, external: true };
   return null;
 }
 

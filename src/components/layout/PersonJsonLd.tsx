@@ -27,7 +27,7 @@ export function PersonJsonLd() {
     <script
       type="application/ld+json"
       // Static, escaped JSON (Next.js docs pattern). Not user content.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\u003c") }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
     />
   );
 }

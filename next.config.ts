@@ -52,7 +52,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   // The share card reads its fonts from disk; make sure they ship with it.
-  outputFileTracingIncludes: { "/opengraph-image": ["./src/assets/og/*.ttf"] },
+  outputFileTracingIncludes: { "/opengraph-image": ["./src/assets/og/*"] },
   turbopack: {
     rules: {
       "*.css": {

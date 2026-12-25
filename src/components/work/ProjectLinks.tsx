@@ -1,54 +1,53 @@
 import { Globe } from "lucide-react";
-import { GithubIcon } from "@/components/ui/BrandIcons";
+import { AppleIcon, GithubIcon, GooglePlayIcon } from "@/components/ui/BrandIcons";
 import { ExternalButton, PlaceholderButton } from "@/components/ui/ExternalButton";
 import { Todo } from "@/components/ui/Todo";
-import type { Project } from "@/content/projects";
+import { LINK_KEYS, LINK_LABELS, type LinkKey, type Project } from "@/content/projects";
 import { isPending } from "@/content/types";
 
-const SLOTS = [
-  { key: "live", label: "Live", icon: Globe },
-  { key: "github", label: "GitHub", icon: GithubIcon },
-] as const;
+const ICONS: Record<LinkKey, React.ComponentType<{ className?: string }>> = {
+  live: Globe,
+  appStore: AppleIcon,
+  googlePlay: GooglePlayIcon,
+  github: GithubIcon,
+};
 
 /**
- * "Live" and "GitHub" buttons along the top of a project card, only the ones
- * the project has. A link that exists but isn't public yet shows disabled,
- * with its reason; an optional note sits underneath.
+ * Where to open a project: live site, app stores, GitHub. Only the ones it
+ * has. A store it hasn't reached yet shows disabled, with the reason.
  */
 export function ProjectLinks({ project }: { project: Project }) {
-  const slots = SLOTS.filter(({ key }) => project.links[key] !== undefined);
-  const missing = slots.map(({ key }) => project.links[key]).filter(isPending);
-  if (!slots.length && !project.linkNote) return null;
+  const keys = LINK_KEYS.filter((key) => project.links[key] !== undefined);
+  if (!keys.length && !project.linkNote) return null;
+  const first = keys.find((key) => typeof project.links[key] === "string");
 
   return (
-    <div className="flex flex-col gap-2">
-      {slots.length ? (
-        <ul className="flex flex-wrap gap-3" aria-label={`${project.title} links`}>
-          {slots.map(({ key, label, icon }) => {
-            const link = project.links[key];
-            return (
-              <li key={key}>
-                {typeof link === "string" ? (
-                  <ExternalButton href={link} icon={icon}>
-                    {label}
-                  </ExternalButton>
-                ) : (
-                  <PlaceholderButton
-                    icon={icon}
-                    reason={link && "unavailable" in link ? link.unavailable : undefined}
-                  >
-                    {label}
-                  </PlaceholderButton>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+    <div className="mt-8 flex flex-col gap-3">
+      <ul className="flex flex-wrap gap-3" aria-label={`${project.title} links`}>
+        {keys.map((key) => {
+          const link = project.links[key];
+          return (
+            <li key={key}>
+              {typeof link === "string" ? (
+                <ExternalButton href={link} icon={ICONS[key]} solid={key === first} label={project.title}>
+                  {LINK_LABELS[key]}
+                </ExternalButton>
+              ) : (
+                <PlaceholderButton icon={ICONS[key]} reason={link && "unavailable" in link ? link.unavailable : undefined}>
+                  {LINK_LABELS[key]}
+                </PlaceholderButton>
+              )}
+            </li>
+          );
+        })}
+      </ul>
       {project.linkNote ? <p className="text-small text-concrete">{project.linkNote}</p> : null}
-      {missing.map((item) => (
-        <Todo key={item.note} item={item} />
-      ))}
+      {keys
+        .map((key) => project.links[key])
+        .filter(isPending)
+        .map((item) => (
+          <Todo key={item.note} item={item} />
+        ))}
     </div>
   );
 }

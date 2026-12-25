@@ -1,35 +1,25 @@
-import { Section } from "@/components/layout/Section";
-import { SectionHeader } from "@/components/layout/SectionHeader";
-import { ChipList } from "@/components/ui/Chip";
+import { Reading, Title } from "@/components/layout/Scene";
+import { getSection } from "@/content/site";
 import { skillDrawers } from "@/content/skills";
 
 export function Toolbox() {
   return (
-    <Section id="skills" className="bg-cast">
-      <SectionHeader id="skills" />
-      <div className="gap-6 md:columns-2 xl:columns-3">
-        {skillDrawers.map((drawer, i) => {
-          const n = String(i + 1).padStart(2, "0");
-          return (
-            <section
-              key={drawer.label}
-              aria-labelledby={`drawer-${n}`}
-              data-reveal
-              style={{ "--reveal-index": i % 3 } as React.CSSProperties}
-              className="machined-card mb-6 break-inside-avoid p-6"
-            >
-              <h3 id={`drawer-${n}`} className="eyebrow flex items-center gap-3 text-concrete">
-                <span className="text-brass">Drawer {n}</span>
-                <span aria-hidden="true" className="h-px flex-1 bg-steel-line" />
-                <span className="text-bone">{drawer.label}</span>
-              </h3>
-              <div className="mt-5">
-                <ChipList items={drawer.skills} />
-              </div>
-            </section>
-          );
-        })}
-      </div>
-    </Section>
+    <Reading id="skills" tone="blue" className="cover-in">
+      <Title id="skills">{getSection("skills").title}</Title>
+      <dl className="mt-14 border-t border-steel-line md:mt-20">
+        {skillDrawers.map((drawer) => (
+          <div key={drawer.id} className="grid gap-x-10 gap-y-3 border-b border-steel-line py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:py-9">
+            <dt className="font-display text-h4 font-semibold text-brass">{drawer.label}</dt>
+            <dd>
+              <ul className="flex flex-wrap gap-x-6 gap-y-1.5 text-lead text-bone">
+                {drawer.skills.map((skill) => (
+                  <li key={skill}>{skill}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Reading>
   );
 }

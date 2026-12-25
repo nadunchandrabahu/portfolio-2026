@@ -1,130 +1,89 @@
-import { Section } from "@/components/layout/Section";
-import { SectionHeader } from "@/components/layout/SectionHeader";
-import { ChipList } from "@/components/ui/Chip";
 import { Award, FileText } from "lucide-react";
+import { Reading, Title } from "@/components/layout/Scene";
 import { DownloadButton, ExternalButton, PlaceholderButton } from "@/components/ui/ExternalButton";
-import { ExternalTextLink } from "@/components/ui/ExternalTextLink";
 import { Todo } from "@/components/ui/Todo";
-import { certificates, certificatesIntro, type Certificate } from "@/content/certificates";
+import { certificates, certificatesIntro } from "@/content/certificates";
 import { degrees, type Degree } from "@/content/education";
-import { isPending, pending, SHOW_PLACEHOLDERS } from "@/content/types";
+import { getSection } from "@/content/site";
+import { isPending, SHOW_PLACEHOLDERS } from "@/content/types";
 import { formatMonth } from "@/lib/format";
 
 // Placeholder slots show in development only (CLAUDE.md 5.7).
-const visibleCertificates = certificates.filter(
-  (c) => c.status === "published" || SHOW_PLACEHOLDERS,
-);
+const visibleCertificates = certificates.filter((c) => c.status === "published" || SHOW_PLACEHOLDERS);
 
-function CertificateCard({ cert }: { cert: Certificate }) {
-  if (cert.status === "placeholder") {
-    return (
-      <div className="flex min-h-44 flex-col justify-between rounded-machined border border-dashed border-steel-line p-5">
-        <p className="eyebrow text-concrete">Slot reserved</p>
-        <p className="font-mono text-small text-concrete">{cert.title}</p>
-        <Todo item={pending("Certificate title, issuer, date and link")} />
-      </div>
-    );
-  }
-  return (
-    <article className="machined-card lift-card flex h-full flex-col gap-3 p-5">
-      {cert.image ? (
-        // Issuer logos are tiny local files; next/image adds nothing here.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={cert.image} alt="" width={32} height={32} className="size-8 object-contain" />
-      ) : null}
-      <h4 className="font-display font-semibold text-bone">{cert.title}</h4>
-      <p className="text-small text-concrete">
-        {cert.issuer}
-        <span className="font-mono"> · {formatMonth(cert.date)}</span>
-        {cert.hours ? <span className="font-mono"> · {cert.hours} h</span> : null}
-      </p>
-      <ChipList items={cert.skills} label="Skills" />
-      <div className="mt-auto">
-        {cert.credentialUrl ? (
-          <ExternalTextLink href={cert.credentialUrl}>Verify</ExternalTextLink>
-        ) : (
-          <Todo item={pending("Credential URL and 2–3 skill chips")} />
-        )}
-      </div>
-    </article>
-  );
-}
-
-/** "View certificate" and "View research" as buttons along the foot of a degree card. */
 function DegreeActions({ degree }: { degree: Degree }) {
-  const research = degree.research;
-  const researchPending = isPending(research) && SHOW_PLACEHOLDERS ? research : null;
-  const researchFile = research && !isPending(research) ? research : null;
-  if (!degree.credentialUrl && !researchFile && !researchPending) return null;
+  const { research, credentialUrl } = degree;
+  const file = research && !isPending(research) ? research : null;
+  const missing = isPending(research) && SHOW_PLACEHOLDERS ? research : null;
+  if (!credentialUrl && !file && !missing) return null;
   return (
-    <div className="mt-auto flex flex-col gap-3 pt-4">
-      <div className="flex flex-wrap gap-3">
-        {degree.credentialUrl ? (
-          <ExternalButton href={degree.credentialUrl} icon={Award}>
-            View certificate
-          </ExternalButton>
-        ) : null}
-        {researchFile ? (
-          <DownloadButton href={researchFile.href} fileName={researchFile.fileName} icon={FileText}>
-            View research
-          </DownloadButton>
-        ) : researchPending ? (
-          <PlaceholderButton icon={FileText}>View research</PlaceholderButton>
-        ) : null}
-      </div>
-      {researchPending ? <Todo item={researchPending} /> : null}
+    <div className="mt-auto flex flex-wrap gap-3 pt-8">
+      {credentialUrl ? (
+        <ExternalButton href={credentialUrl} icon={Award} label={degree.title}>
+          View certificate
+        </ExternalButton>
+      ) : null}
+      {file ? (
+        <DownloadButton href={file.href} fileName={file.fileName}>
+          View research
+        </DownloadButton>
+      ) : missing ? (
+        <PlaceholderButton icon={FileText}>View research</PlaceholderButton>
+      ) : null}
+      {missing ? <Todo item={missing} /> : null}
     </div>
   );
 }
 
 export function Education() {
   return (
-    <Section id="education" className="bg-cast">
-      <SectionHeader id="education" />
-
-      <ul className="grid gap-6 lg:grid-cols-2">
-        {degrees.map((degree, i) => (
-          <li
-            key={degree.title}
-            data-reveal
-            style={{ "--reveal-index": i } as React.CSSProperties}
-            className="machined-card flex flex-col gap-3 p-6 sm:p-8"
-          >
-            <p className="font-mono text-mono-label tracking-[0.08em] text-concrete">{degree.years}</p>
-            <h3 className="font-display text-h3 font-semibold text-bone">{degree.title}</h3>
-            <p className="text-concrete">
+    <Reading id="education" tone="straw" className="cover-out">
+      <Title id="education">{getSection("education").title}</Title>
+      <ul className="mt-14 grid gap-5 md:mt-20 lg:grid-cols-2">
+        {degrees.map((degree) => (
+          <li key={degree.title} className="flex flex-col rounded-panel bg-machined p-6 sm:p-9">
+            <h3 className="display text-[clamp(1.5rem,1.2rem+1.1vw,2.25rem)] leading-tight text-bone">{degree.title}</h3>
+            <p className="mt-4 text-bone">
               {degree.institution}, {degree.place}
             </p>
-            {degree.note ? <p className="font-mono text-small text-brass">{degree.note}</p> : null}
+            <p className="text-concrete">{degree.years}</p>
+            {degree.note ? <p className="mt-4 max-w-[46ch] text-concrete">{degree.note}</p> : null}
             <DegreeActions degree={degree} />
-            {degree.pendingNotes?.map((item) => (
-              <Todo key={item.note} item={item} />
-            ))}
+            {degree.pendingNotes?.map((item) => <Todo key={item.note} item={item} />)}
           </li>
         ))}
       </ul>
 
       {visibleCertificates.length > 0 ? (
-        <div className="mt-16">
-          <p className="eyebrow text-concrete" data-reveal>
-            {certificatesIntro.eyebrow}
-          </p>
-          <h3 className="mt-2 font-display text-h3 font-semibold text-bone" data-reveal>
-            {certificatesIntro.title}
-          </h3>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {visibleCertificates.map((cert, i) => (
-              <li
-                key={cert.id}
-                data-reveal
-                style={{ "--reveal-index": i % 4 } as React.CSSProperties}
-              >
-                <CertificateCard cert={cert} />
+        <div className="mt-20 md:mt-28">
+          <h3 className="display text-h3 text-bone">{certificatesIntro.title}</h3>
+          <ul className="mt-8 grid gap-x-12 lg:grid-cols-2">
+            {visibleCertificates.map((cert) => (
+              <li key={cert.id} className="flex items-start justify-between gap-6 border-t border-steel-line py-5">
+                <div>
+                  <h4 className="font-medium text-bone">{cert.title}</h4>
+                  <p className="mt-1 text-small text-concrete">
+                    {cert.issuer}, {formatMonth(cert.date)}
+                    {cert.hours ? `, ${cert.hours} hours` : ""}
+                  </p>
+                  {cert.skills.length ? <p className="mt-1 text-small text-concrete">Covers {cert.skills.join(", ")}</p> : null}
+                </div>
+                {cert.credentialUrl ? (
+                  <a
+                    href={cert.credentialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="-my-2 inline-flex min-h-11 shrink-0 items-center text-small font-medium text-brass underline decoration-1 underline-offset-4 hover:text-bone"
+                  >
+                    Verify
+                    <span className="sr-only"> {cert.title} (opens in a new tab)</span>
+                  </a>
+                ) : null}
               </li>
             ))}
           </ul>
         </div>
       ) : null}
-    </Section>
+    </Reading>
   );
 }

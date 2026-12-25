@@ -30,12 +30,12 @@ function projectReply(id: ProjectId): ChatResponse {
   const p = projects.find((x) => x.id === id);
   if (!p) return fallback();
   const lines = [
-    `${p.title} is one of Nadun's projects (${p.eyebrow}).`,
+    `${p.title} is one of Nadun's projects (${p.category}).`,
     p.result ? `The measured result: ${p.result}.` : null,
     p.tech.length ? `Built with ${p.tech.join(", ")}.` : null,
   ].filter(Boolean);
   return {
-    reply: `${lines.join(" ")}\n\nIt's segment ${p.index} on the gearbox ring, and the card is in the Selected work section.`,
+    reply: `${lines.join(" ")}\n\nIt's segment ${p.index} on the gearbox ring, and it's in the Projects section.`,
     actions: [
       { type: "focus", target: "ring" },
       { type: "highlightProject", id },
@@ -161,7 +161,7 @@ const rules: Rule[] = [
       reply: `Seven projects sit on the ring, one segment each: ${projects.map((p) => `${p.index} ${p.title}`).join("; ")}.`,
       actions: [
         { type: "focus", target: "ring" },
-        { type: "scrollTo", section: "work" },
+        { type: "scrollTo", section: "projects" },
       ],
       suggestions: ["Show me the NASA project", "Tell me about the clinical NLP project"],
     }),

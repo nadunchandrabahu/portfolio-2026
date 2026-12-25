@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-const SECTIONS = ["hero", "work", "about", "hands-on", "skills", "experience", "education", "contact"];
+const SECTIONS = ["hero", "projects", "about", "hands-on", "skills", "experience", "education", "contact"];
 
 test.describe("home page", () => {
   test("loads with title, one h1, every section and no console errors", async ({ page }) => {
@@ -56,7 +56,7 @@ test.describe("home page", () => {
 });
 
 test.describe("3D gearbox", () => {
-  test("starts after interaction and only ever talks to this origin", async ({ page, baseURL }) => {
+  test("starts on its own and only ever talks to this origin", async ({ page, baseURL }) => {
     const origin = new URL(baseURL ?? "http://localhost").origin;
     const external: string[] = [];
     page.on("request", (request) => {
@@ -65,65 +65,60 @@ test.describe("3D gearbox", () => {
         external.push(url);
       }
     });
-
-    // Hero-only canvas on phones; on desktop the same canvas is fixed over the page (scroll stage).
-    const canvas = page.locator("#hero canvas:not(.digital-rain), .gearbox-stage canvas");
-    await page.goto("/", { waitUntil: "networkidle" });
-    await expect(canvas).toHaveCount(0); // poster only until interaction
-    await page.mouse.move(200, 200);
-    await page.mouse.move(400, 300);
-
-    // Either the canvas appears, or (no WebGL in this browser) the poster stays.
-    await canvas.waitFor({ state: "attached", timeout: 15_000 }).catch(() => undefined);
+    await page.goto("/");
+    // Either the canvas appears or, with no WebGL in this browser, the poster.
+    await expect(page.locator('.gearbox-stage canvas, #hero img[src*="gearbox-poster"]')).toHaveCount(1, {
+      timeout: 15_000,
+    });
     await page.waitForTimeout(3000);
-    await expect(page.locator('#hero img[src*="gearbox-poster"]')).toHaveCount(1);
     expect(external).toEqual([]);
+  });
+
+  test("shows the poster when the browser has no WebGL", async ({ page }) => {
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    await page.goto("/");
+    await expect(page.locator('#hero img[src*="gearbox-poster"]')).toBeVisible();
+    await expect(page.locator(".gearbox-stage")).toHaveCount(0);
   });
 });
 
-test.describe("scroll stage", () => {
-  test.skip(({ viewport }) => (viewport?.width ?? 0) < 1024, "phones keep the gearbox in the hero");
-
-  /** Scroll a section to the top, re-trying while lazily rendered sections settle their heights. */
-  async function scrollToSection(page: Page, id: string) {
-    for (let i = 0; i < 4; i++) {
-      await page.evaluate((target) => {
-        const el = document.getElementById(target);
-        if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 40);
-      }, id);
-      await page.waitForTimeout(250);
-    }
-  }
-
-  test("moves the gearbox between section slots and fades it out for reading", async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
-    await page.mouse.move(200, 200);
-    await page.mouse.move(400, 300);
-    const stage = page.locator(".gearbox-stage canvas");
-    const started = await stage
+test.describe("scroll film", () => {
+  test("follows the page from scene to scene", async ({ page }) => {
+    await page.goto("/");
+    const started = await page
+      .locator(".gearbox-stage canvas")
       .waitFor({ state: "attached", timeout: 15_000 })
       .then(() => true)
       .catch(() => false);
     test.skip(!started, "no WebGL in this browser");
 
     const html = page.locator("html");
-    await expect(html).toHaveAttribute("data-gearbox-stage", "hero");
+    await expect(html).toHaveAttribute("data-gearbox-stage", "hero", { timeout: 15_000 });
+    for (const [selector, scene] of [
+      ['[data-shot="project-grow365"]', "projects"],
+      ['[data-shot="part-ai"]', "about"],
+      ['[data-shot="hands-on"]', "hands-on"],
+      ['[data-shot="finale"]', "contact"],
+      ['[data-shot="hero"]', "hero"],
+    ] as const) {
+      await page.locator(selector).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await expect(html).toHaveAttribute("data-gearbox-stage", scene, { timeout: 10_000 });
+    }
+  });
+});
 
-    await scrollToSection(page, "about");
-    await expect(html).toHaveAttribute("data-gearbox-stage", "about");
-    // Part balloons on the exploded view, and the 2D fallback drawing hidden.
-    await expect(page.locator(".gearbox-callout--balloon")).toHaveCount(5);
-    await expect(page.locator('[data-gearbox-slot="about"] .gearbox-slot-fallback')).toBeHidden();
-
-    // A part row focuses that part: its full label replaces the balloons.
-    await page.locator('button[data-part="ai"]').focus();
-    await expect(page.locator(".gearbox-callout__label")).toHaveText(["P-03 · Machine learning and AI"]);
-
-    await scrollToSection(page, "experience");
-    await expect(html).toHaveAttribute("data-gearbox-stage", "experience");
-    await expect
-      .poll(() => page.locator(".gearbox-stage").evaluate((el) => Number(getComputedStyle(el).opacity)))
-      .toBeLessThan(0.05);
+test.describe("projects", () => {
+  test("Grow365 links to the App Store, not GitHub, and says Google Play isn't out", async ({ page }) => {
+    await page.goto("/");
+    const entry = page.locator('[data-project-id="grow365"]');
+    await expect(entry.getByRole("link", { name: /App Store/ })).toHaveAttribute(
+      "href",
+      "https://apps.apple.com/us/app/grow365/id6849816785",
+    );
+    await expect(entry.getByText("Google Play", { exact: false }).last()).toBeVisible();
+    await expect(entry.getByRole("link", { name: /Google Play|GitHub/ })).toHaveCount(0);
   });
 });
 
@@ -184,7 +179,7 @@ test.describe("chat", () => {
   });
 
   test("a suggestion chip gets a mock reply that moves the gearbox", async ({ page, isMobile }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/");
     const ask = isMobile
       ? page.getByRole("button", { name: "Digital twin" }).last()
       : page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "Digital twin" });
@@ -213,39 +208,33 @@ test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("keeps the gearbox static in the hero, shows content at once, animates nothing", async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/");
     await page.mouse.move(200, 200);
     await page.mouse.move(400, 300);
     await page.waitForTimeout(3000);
 
-    // No scroll choreography: never the fixed stage.
-    await expect(page.locator(".gearbox-stage")).toHaveCount(0);
+    // No scroll film: the still belongs to the hero and scrolls away with it.
     await expect(page.locator("html")).not.toHaveAttribute("data-gearbox-stage", /.*/);
+    await expect(page.locator("body > .gearbox-stage")).toHaveCount(0);
 
-    // Walk the page: every revealed block is fully visible, no fade-in.
-    for (let y = 0; y < 14000; y += 900) {
+    for (let y = 0; y < 24000; y += 1500) {
       await page.evaluate((v) => window.scrollTo(0, v), y);
     }
-    const hidden = await page
-      .locator("[data-reveal]")
-      .evaluateAll((els) => els.filter((el) => Number(getComputedStyle(el).opacity) < 1).length);
-    expect(hidden).toBe(0);
 
-    // Nothing left running (breathing lamp, ticks, reveals, sheens).
+    // Nothing left running (breathing lamp, ticks, title reveal).
     await page.waitForTimeout(300);
     const running = await page.evaluate(
-      () => document.getAnimations().filter((a) => a.playState === "running").length,
+      // The scroll progress line only moves with the page, so it doesn't count.
+      () => document.getAnimations().filter((a) => a.playState === "running" && a.timeline === document.timeline).length,
     );
     expect(running).toBe(0);
   });
 });
 
 test.describe("in-page navigation", () => {
-  // Sections below the fold render lazily (content-visibility), and on desktop
-  // the gearbox stage re-measures as they do; links used to stop short.
   test("nav links land exactly on their section", async ({ page, viewport }) => {
     const phone = (viewport?.width ?? 0) < 1024;
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/");
     const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
     for (const id of ["contact", "experience", "about", "education"]) {
       if (phone) {
@@ -323,13 +312,5 @@ test.describe("without JavaScript", () => {
       await section.scrollIntoViewIfNeeded();
       await expect(section.locator("h1, h2").first()).toBeVisible();
     }
-    // Reveal styles only apply after JS marks the page ready.
-    const hidden = await page.evaluate(
-      () =>
-        [...document.querySelectorAll("[data-reveal]")].filter(
-          (el) => getComputedStyle(el).opacity === "0",
-        ).length,
-    );
-    expect(hidden).toBe(0);
   });
 });

@@ -15,9 +15,8 @@ function detailFor(target: InspectTarget): GearDetail | null {
 /**
  * Pops out the details of the gearbox part being hovered (or tapped): the
  * skills that planet stands for, the verse for the sun and cross, or the
- * project for a ring segment. Positioned beside the gearbox (or the pointer
- * when there's no room), at the pointer's height, and kept inside the
- * viewport. Decorative: the same content is in the About and Toolbox
+ * project for a ring segment. Placed beside the pointer and kept inside
+ * the viewport. Decorative: the same content is in the About and Toolbox
  * sections, so it sits inside the aria-hidden canvas wrapper and takes no
  * pointer events.
  */
@@ -35,16 +34,9 @@ export default function GearboxInspectCard() {
     const h = el.offsetHeight;
     const vw = document.documentElement.clientWidth;
 
-    // Sit beside the gearbox, not on it, so it never covers what you're about
-    // to grab: left of it if there's room (it's on the right of the page on
-    // desktop), else right. With no room either side (phones), sit beside
-    // the pointer on whichever side has more space.
-    const b = inspect.bounds;
+    // Beside the pointer, on whichever side has more room.
     const pointerX = box.left + inspect.x;
-    let left: number;
-    if (b.left - GAP - w >= EDGE) left = b.left - GAP - w;
-    else if (b.right + GAP + w <= vw - EDGE) left = b.right + GAP;
-    else left = pointerX > vw / 2 ? pointerX - GAP - w : pointerX + GAP;
+    const left = pointerX > vw / 2 ? pointerX - GAP - w : pointerX + GAP;
     const clampedLeft = Math.min(Math.max(left, EDGE), vw - EDGE - w);
     const top = Math.min(Math.max(inspect.y - h / 2, EDGE), Math.max(EDGE, box.height - h - EDGE));
 
@@ -61,11 +53,11 @@ export default function GearboxInspectCard() {
       ref={card}
       // Re-mount per part so the entrance animation plays each time.
       key={inspect.target.kind === "part" ? inspect.target.part : inspect.target.id}
-      className="gearbox-inspect pointer-events-none absolute z-30 w-[min(20rem,calc(100vw-1rem))] rounded-machined border border-steel-line bg-cast/95 p-4 shadow-machined backdrop-blur-sm"
+      className="gearbox-inspect pointer-events-none absolute z-30 w-[min(20rem,calc(100vw-1rem))] rounded-frame border border-steel-line bg-cast/95 p-4 shadow-panel"
       style={{ visibility: "hidden", left: 0, top: 0 }}
     >
       <div className="border-l-2 border-brass pl-3">
-        <p className="eyebrow text-brass">{detail.code}</p>
+        <p className="text-fine text-brass">{detail.code}</p>
         <p className="mt-1 font-display text-[1.05rem] leading-snug font-semibold text-bone">{detail.name}</p>
         <p className="mt-1 text-small text-concrete">{detail.line}</p>
       </div>
@@ -75,7 +67,7 @@ export default function GearboxInspectCard() {
           <blockquote className="font-sans-italic text-small text-bone italic">
             &ldquo;{detail.quote.text}&rdquo;
           </blockquote>
-          <figcaption className="mt-1 font-mono text-[11px] tracking-[0.08em] text-concrete uppercase">
+          <figcaption className="mt-1 text-fine text-concrete">
             {detail.quote.reference}
           </figcaption>
         </figure>
@@ -83,25 +75,16 @@ export default function GearboxInspectCard() {
 
       {detail.groups.map((group) => (
         <div key={group.label} className="mt-3">
-          <p className="font-mono text-[11px] tracking-[0.08em] text-concrete uppercase">{group.label}</p>
-          <ul className="mt-1.5 flex flex-wrap gap-1.5">
-            {group.items.map((item) => (
-              <li
-                key={item}
-                className="rounded-sm border border-steel-line px-1.5 py-0.5 font-mono text-[11px] leading-snug text-bone"
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
+          <p className="text-fine text-concrete">{group.label}</p>
+          <p className="mt-0.5 text-small text-bone">{group.items.join(", ")}</p>
         </div>
       ))}
 
       {inspect.target.kind === "project" ? (
         // The segment is a link to the project card (Gearbox onRingClick).
-        <p className="mt-3 font-mono text-[11px] tracking-[0.08em] text-brass uppercase">
-          <span className="[@media(hover:none)]:hidden">Click to view the project ↓</span>
-          <span className="hidden [@media(hover:none)]:inline">Tap again to view the project ↓</span>
+        <p className="mt-3 text-fine text-brass">
+          <span className="[@media(hover:none)]:hidden">Click to view the project</span>
+          <span className="hidden [@media(hover:none)]:inline">Tap again to view the project</span>
         </p>
       ) : null}
     </div>

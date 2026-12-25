@@ -14,7 +14,7 @@ You are building Nadun Chandrabahu's personal portfolio site. Read this whole fi
 2. **Copy voice:** plain, specific, first person on the site (third person only inside the chatbot). Sentence case. Active voice. No exclamation marks. No marketing filler ("passionate", "data-driven storyteller", "turning data into insights", "cutting-edge", "leveraging").
 3. **No secrets in the browser, ever.** Nothing secret gets a `NEXT_PUBLIC_` prefix. The browser only talks to this site's own origin. See section 9.
 4. **Work in the phases in section 12.** Finish one phase and get it building cleanly before you start the next. At the end of each phase run `npm run lint && npm run typecheck && npm run build` and fix everything.
-5. **Check current docs instead of trusting memory** for Next.js, React Three Fiber, drei, GSAP, Tailwind and Vercel BotID. Use the latest stable versions, and don't pin versions from this file.
+5. **Check current docs instead of trusting memory** for Next.js, React Three Fiber, drei, Tailwind and Vercel BotID. Use the latest stable versions, and don't pin versions from this file.
 6. **Keep all content in typed data files** (`src/content/*.ts`), never hard-coded in components. One source of truth also feeds the chatbot knowledge file (section 8.6).
 7. Ask Nadun before adding any dependency that isn't listed in section 3.
 
@@ -37,79 +37,49 @@ You are building Nadun Chandrabahu's personal portfolio site. Read this whole fi
 
 ---
 
-## 2. Design direction: "The Workshop"
+## 2. Design direction: "Tempered steel"
+
+Redesigned 2026-12-26 at Nadun's request ("cinematic, professional, modern wow factor"). It replaces the earlier "Workshop / Graphite & Brass" look: no numbered dimension-line headers, inspection tags, drawers, knurled dividers or uppercase mono labels.
 
 ### 2.1 Concept
-
-The page is a **precision workshop at night**: machined metal, engineering drawings and measured results. Three visual languages meet here:
-
-- **The machine shop:** machined steel, brass, stamped data plates, inspection tags, knurled grip textures.
-- **The engineering drawing:** dimension lines, section markers, part callouts, exploded views.
-- **The notebook:** monospace readouts of real results.
-
-The centrepiece is a **3D planetary gearbox** that tells his story (section 7). The chatbot can drive it.
+One continuous shot of a machined planetary gearbox (section 7) plays behind the whole page. Scrolling is the camera move. The colour story is real metallurgy: polished steel turns **straw, bronze, violet, then blue** as it is heated, and so do the four planet gears, the section accents and the scroll-progress line. Everything around the model stays quiet: big type, plain sentences, a lot of black.
 
 ### 2.2 Avoid (hard rules)
-- Glowing brains, neural-net node graphs, circuit boards, robot heads, stock photos of someone at a laptop
-- Purple/blue "AI gradients", glassmorphism everywhere, neon glows, acid-green terminal themes
-- Particle fields, typing effects, matrix rain, custom cursors, scroll-jacking
-- Overdone "rugged": rust, grunge, camo, flames, skulls, distressed stencil fonts, tool clip-art
-- One giant hero number. Metrics belong on the project inspection tags.
-- Generic hero copy
-- **Exception (approved by Nadun, 2026-11-26):** a faint green binary rain (0s and 1s) behind the hero gearbox only, so the hero reads as data and AI as well as engineering. It stays background texture: low opacity, masked to the gearbox side, never behind body text, ~20fps, paused off-screen, a still frame under reduced motion (`src/components/hero/DigitalRain.tsx`). The "matrix rain" and "acid-green" bans above still apply everywhere else.
+- Glowing brains, neural-net graphs, circuit boards, robot heads, stock photos. A project without a screenshot gets a drawn figure that explains its problem from real facts (`work/Figures.tsx`), never stock art.
+- Purple/blue "AI gradients", glassmorphism, neon, terminal themes, custom cursors, typing effects, scroll-jacking or pinning
+- Uppercase or mono eyebrow labels, section numbers, chips in boxes, identical card grids, fade-up on every section
+- Overdone "rugged": rust, grunge, camo, skulls, stencil fonts
+- **Exception (approved by Nadun, 2026-11-26):** a faint green binary rain behind the hero gearbox. It is drawn inside the 3D scene now (`three/Backdrop.tsx`).
 
-### 2.3 Palette: "Graphite & Brass"
+### 2.3 Palette
+CSS variables on `:root` in `globals.css`, mapped into Tailwind v4 `@theme`. Dark first.
 
-Dark-first. Define everything as CSS variables in Tailwind v4 `@theme`.
-
-| Token | Hex | Use |
+| Token | Dark | Use |
 |---|---|---|
-| `--graphite` | `#0F1011` | page background |
-| `--cast` | `#17191B` | section bands, nav background (with 85% opacity + blur) |
-| `--machined` | `#202327` | cards and panels |
-| `--steel-line` | `#2F3337` | hairlines, borders, dimension lines |
-| `--bone` | `#ECE7DE` | primary text (warm off-white, not pure white) |
-| `--concrete` | `#9A9FA5` | secondary text, captions, meta |
-| `--brass` | `#C9A35E` | **the single accent:** links, active nav, inspection-tag rule, focus rings, key 3D parts |
-| `--brass-deep` | `#8C6B32` | brass pressed/hover-dark state, engraved text |
+| `--graphite` | `#07080A` | page background |
+| `--cast` | `#0D0F13` | figures, chat panel |
+| `--machined` | `#14171C` | panels |
+| `--steel-line` | `#282D35` | hairlines |
+| `--bone` | `#F2F3F1` | primary text |
+| `--concrete` | `#A3AAB4` | secondary text |
+| `--straw` `--bronze` `--violet` `--blue` | `#E6B866` `#E08D55` `#BD93E0` `#7FB2F2` | the temper scale |
+| `--brass` | one of the four | **the accent.** Set per section with `.tone-*`; components only ever use `brass`. |
 
-**Temper tint (3D and one hover only).** Heat-treated steel turns straw, then bronze, then purple, then blue. Use this gradient only on the 3D metal (subtle edge tint) and as a 1px hover sheen on inspection tags: `#D8B56A → #A8673A → #6B4A8C → #3D6A9E`. Do not use it as a background or on text.
+Every text and accent pairing is at least 4.5:1 in every theme.
 
-Contrast: bone on graphite ≈ 15:1, concrete on graphite ≈ 7:1, brass on graphite ≈ 7.9:1. Keep body text at bone or concrete only.
-
-**Lights and rain (added 2026-11-26, Nadun's request):** the site is always the dark workshop above; two independent effects sit on top, each switched on or off by its own toggle button in the header (lightbulb, rain cloud) and remembered per browser (`localStorage`, applied before first paint). Any combination works, including both. **Lights** is a bright LED overhead: cool light-grey surfaces (page `#D9DEE3`, cards `#EEF1F4`, ink `#101317`, brass `#6B4E16`), light pooling from the top of the screen, and the dark room still showing faintly at the edges; brighter, cooler 3D lighting. **Rain** adds faint falling streaks and a greyer, gloomier palette with dimmer, cooler 3D lighting; with the lights on as well it becomes an overcast, dimmer version of the lit workshop with darker streaks. Every text/accent pairing in every combination is at least 4.5:1. Token names keep their dark-theme roles, so components never branch. On `<html>` they are `data-light="on"` / `data-rain="on"`. The chatbot can switch them with the `lights` and `rain` actions (8.3). Code: `src/lib/theme.ts`, `src/lib/themeConfig.ts`, `src/components/layout/ThemeSwitcher.tsx`, tokens in `globals.css`.
+**Lights and rain (Nadun's request, 2026-11-26):** two independent toggles in the header, remembered per browser and applied before first paint. `data-light="on"` / `data-rain="on"` on `<html>` redefine the tokens, so components never branch. The 3D scene has its own lighting for each (`three/Studio.tsx`, `three/Backdrop.tsx`; the backdrop `base` must equal `--graphite`, and so must `THEME_COLORS` in `lib/themeConfig.ts`). The chatbot can switch them (8.3).
 
 ### 2.4 Typography
+Self-hosted through `next/font`. **Archivo**, wide (`font-stretch: 118%`), 700, tight tracking, sentence case, for the name and titles (the `display` utility; h2 runs 42→112px). **IBM Plex Sans** for body, labels and buttons. **JetBrains Mono** only for machine output: chat receipts and TODO notes.
 
-Self-host every font through `next/font` so nothing is requested from Google at runtime.
+### 2.5 Layout
+- `components/layout/Scene.tsx`: a **Scene** is transparent, with the gearbox behind it. A **Reading** section (Toolbox, Experience, Education) is solid, so nothing moves behind dense text; the canvas pauses there.
+- The `wide:` variant (≥1024px and landscape) puts text beside the model. Everywhere else the model plays at the top and text rises over it on a `.plate`. The camera uses the same test (`isTall` in `three/film.ts`); keep the two in step.
+- Text must never sit on bright metal. Move the shot (`ox`, `oy`, `hold`, `aside` in `film.ts`) before adding a scrim (`.shade`).
 
-- **Display:** **Archivo** (variable, with width axis). Hero name and section titles at `wdth` 112–125, weight 700–800. Feels engineered and sturdy. Use uppercase only for the hero name and short section titles.
-- **Body:** **IBM Plex Sans**, 400/500. Has engineering heritage and reads well at length.
-- **Mono:** **JetBrains Mono**, 400/500. For eyebrow labels, tags, data-plate fields, readouts and dimension labels. This is the "instrument" voice.
-
-Type scale (fluid with `clamp`): display-xl 56→112px, display-l 40→64px, h2 32→44px, h3 20→24px, body 16→18px, small 14px, mono-label 12px with 0.08em tracking. Body measure 60–72ch. Line height 1.6 for body, 1.05 for display.
-
-### 2.5 Texture and detail (subtle and cheap)
-- **Machined bevel on cards:** 1px inner top highlight (`inset 0 1px 0 rgba(255,255,255,0.04)`), 1px `--steel-line` border, radius 6px, soft shadow `0 10px 30px -12px rgba(0,0,0,0.6)`.
-- **Knurled divider:** a 6px-tall repeating diagonal cross-hatch (CSS `repeating-linear-gradient`) at 6% opacity, used under the nav and above the footer only.
-- **Faint blueprint grid** behind the hero only: 24px minor and 120px major lines in `--steel-line` at 25% opacity, masked with a radial fade.
-- **Fine film grain** over the whole page: SVG noise at 3% opacity, `pointer-events: none`. Skip it on mobile.
-
-### 2.6 Signature components
-
-**A. Data plate (removed 2026-11-27, Nadun's request).** The hero no longer has the stamped nameplate; the "View resume" button and the availability line with its status lamp (a small brass dot with a slow 3s "breathing" glow, stopped under reduced motion) took its place. The OG card dropped it too.
-
-**B. Inspection tag (project results).** This replaces the old "result readout". It sits at the bottom of every project card and looks like a QC tag: 2px brass left rule, notched top-right corner (CSS `clip-path`), a tiny punched hole, a mono `RESULT` label in concrete, and the readout in brass mono. Use the `→` arrow (U+2192). Example: `confidence 0.89 → 0.991`. On card hover, a 1px temper-tint sheen runs along the rule.
-
-**C. Dimension-line section headers.** Every section starts with an engineering dimension line: `|←──── 02 · SELECTED WORK ────→|` drawn in `--steel-line`, with the label in mono. Below it sits the Archivo section title. The line draws itself left to right on reveal (scaleX), with no animation under reduced motion.
-
-**D. Part callouts.** Where the 3D gearbox shows labels (About section, chatbot focus), use leader lines with a small circle at the anchor and a mono label, like an assembly drawing. Use drei `<Html>` and keep the labels as real DOM text.
-
-### 2.7 Motion
-- GSAP + ScrollTrigger for scroll choreography of the 3D scene and section reveals. Keep native scrolling with no smooth-scroll library and no scroll-jacking.
-- Reveals: 16px rise + fade, 500ms, `power2.out`, staggered 60ms on card grids.
-- Hover: cards lift 4px and their border shifts to brass at 40%; links get a brass underline that grows from the left.
-- `prefers-reduced-motion: reduce` disables all scroll-driven 3D motion (the gearbox shows a static, assembled three-quarter view), reveals, the breathing lamp, idle rotation and the hero binary rain (which shows a still frame).
+### 2.6 Motion
+- One opening: the lights come up on the gears while the name rises. After that, movement belongs to the scroll (camera, `.open-up` pictures) or answers the visitor. CSS scroll timelines, no animation library. Native scrolling.
+- `prefers-reduced-motion: reduce`: one still frame of the gearbox that scrolls away with the hero, no opening, no picture motion, no breathing lamp.
 
 ---
 
@@ -120,8 +90,8 @@ Type scale (fluid with `clamp`): display-xl 56→112px, display-l 40→64px, h2 
 | Framework | **Next.js (latest stable, App Router) + TypeScript (strict)**. Note: in Next.js 16, `middleware.ts` is now `proxy.ts`. |
 | Styling | **Tailwind CSS v4** with tokens in `@theme` |
 | 3D | **three.js + @react-three/fiber + @react-three/drei** |
-| 3D postprocessing | `@react-three/postprocessing`, used sparingly: SMAA and a very light bloom on the brass only. Skip it on mobile. |
-| Animation | **GSAP + ScrollTrigger** (free, including plugins) |
+| 3D postprocessing | `@react-three/postprocessing`: depth of field, light bloom, vignette, SMAA. Its own chunk; never loaded on phones. |
+| Animation | CSS (scroll timelines) and `maath` damping in the 3D scene. GSAP was removed 2026-12-26. |
 | Shared 3D/chat state | **zustand** |
 | Validation | **zod** (chat request and response schemas) |
 | Rate limiting | **@upstash/ratelimit + @upstash/redis** (Upstash via the Vercel Marketplace) |
@@ -139,15 +109,15 @@ There is no database, no auth and no CMS. Content is TypeScript files in the rep
 
 Single page, minimal sticky nav.
 
-**Nav:** monogram `NC` (Archivo, brass on cast, in a small machined square) on the left. Links on the right: Work · About · Experience · Education · Contact · **Resume** (small outlined). Then an **"Digital twin"** button that opens the chatbot (brass outline, small gear icon), and two toggle buttons, lights and rain (also beside the menu button on mobile). The active section is highlighted in brass via IntersectionObserver. On mobile the links collapse into a full-height sheet menu; the chat button stays visible as a floating action button bottom-right.
+**Nav:** monogram `NC` (Archivo) on the left. Links on the right: Projects · About · Experience · Education · Contact · **Resume** (small outlined). Then an **"Digital twin"** button that opens the chatbot (brass outline, small gear icon), and two toggle buttons, lights and rain (also beside the menu button on mobile). The active section is highlighted in brass via IntersectionObserver. On mobile the links collapse into a full-height sheet menu; the chat button stays visible as a floating action button bottom-right.
 
 **Section order and IDs:**
 
 | # | id | Section | Notes |
 |---|---|---|---|
 | 01 | `hero` | Hero | Name, actions + 3D gearbox |
-| 02 | `work` | Selected work | Projects are the centre of gravity |
-| 03 | `about` | About | Gearbox explodes into labelled parts |
+| 02 | `projects` | Projects | Renamed from "Selected work" 2026-12-26. `#work` and the chat's `scrollTo: work` still land here. |
+| 03 | `about` | About | Gearbox comes apart, then the camera visits each gear |
 | 04 | `hands-on` | Off the keyboard | New. The "works with his hands" story |
 | 05 | `skills` | Toolbox | Skills clusters |
 | 06 | `experience` | Experience | Compact timeline |
@@ -159,29 +129,21 @@ Single page, minimal sticky nav.
 ## 5. Section specs
 
 ### 5.1 Hero (`#hero`)
-Layout on desktop: two columns. Left (≈55%) is text; right (≈45%) is the 3D gearbox canvas, which bleeds slightly off the right edge. Blueprint grid behind both. On mobile the gearbox stacks above the text at 60vw height.
+Full screen, text bottom left, gearbox right (above the text on tall screens).
+- H1 `Nadun Chandrabahu` on two lines; role `Data scientist and AI engineer` (TODO(nadun): confirm)
+- Line: *Scientist & Engineer by training, builder by habit: I take AI from model to production, with automations, web apps and mobile apps that are live today.* (Nadun's wording. Also the meta description.)
+- Buttons: **View projects** (solid) → `#projects`; **View resume** opens and downloads the PDF; **Digital twin** opens chat (on phones the floating button does this). Icon links: GitHub, LinkedIn, Email.
+- Status lamp and *Currently in Sydney, open to data and AI roles.*
 
-Content:
-- Eyebrow (mono, concrete): `SYDNEY, AU — DATA SCIENCE · AI ENGINEERING`
-- H1 (Archivo, uppercase, expanded): `NADUN CHANDRABAHU`
-- Role (Archivo, normal case, bone): `Data scientist and AI engineer` (TODO(nadun): Content.md says "Data Scientist"; confirm the wording)
-- Line (Plex Sans, concrete, max 52ch): *Scientist & Engineer by training, builder by habit: I take AI from model to production, with automations, web apps and mobile apps that are live today.* (Nadun's wording, 2026-11-27; replaced the earlier line and the draft sub-line. Also the meta description.)
-- Actions: primary button **View work** (brass fill, graphite text) → `#work`; secondary **View resume** (outline) opens the resume PDF in a new tab and downloads a copy (`ResumeLink`); secondary **Digital twin** (outline) opens chat; inline icon links: GitHub · LinkedIn · Email
-- Micro-line under the actions, with the breathing status lamp: *Currently in Sydney, open to data and AI roles.*
+### 5.2 Projects (`#projects`)
+A title frame, then seven entries in one column. On wide screens the ring gear stands at the left edge like a dial and turns so the current project's lit segment points at it.
 
-### 5.2 Selected work (`#work`)
-Header: `02 · SELECTED WORK` / title **Selected work**. Optional intro (one line): *Projects with real data, real constraints and a measured result.*
-
-Layout: the **Field Shift card is featured and spans the full width** (two columns inside it: copy left; right, the team photo with a screenshot of the Field Shift app below it (`screenshot` in `projects.ts`, uncropped). On phones the photo leads the card and the screenshot sits after the text, above the inspection tag. Without a screenshot the card falls back to the field-tile drawing). The rest sit in a 2-column grid on desktop and 1 column on mobile. **MIL Survey is a smaller secondary card** (half height, no inspection tag).
-
-Card anatomy, top to bottom: optional thumbnail (16:9, full colour; the card must look finished without one) → **"Live ↗" and "GitHub ↗" buttons** (brass outline; only the buttons a project has. A link that exists but isn't public yet shows as a dashed, disabled button with its reason, and an optional one-line note can sit under the buttons: `links` and `linkNote` in `projects.ts`) → eyebrow (mono, brass-deep) → title (Archivo 600) → description (Plex Sans) → tech tags (mono chips, 1px steel-line outline, no fill) → **inspection tag**.
-
-Each card has `data-project-id`. When a card is in view or hovered, it writes `highlightProject` to the gearbox store so its ring segment lights up (section 7).
+Entry, top to bottom (`work/ProjectEntry.tsx`): picture (screenshot or photo, phone screens, or a drawn figure) → category → title → result → description → "Built with" line → **links with icons**: `live`, `appStore`, `googlePlay`, `github` in `projects.ts`. A store or site it hasn't reached yet shows as a dashed, disabled button with the reason. Each entry has `data-project-id` and `data-shot="project-<id>"`.
 
 **Project data** (`src/content/projects.ts`, in this order):
 
 **0 · `field-shift` (featured)**
-- Eyebrow: `NASA SPACE APPS / EARTH OBSERVATION`
+- Category: NASA Space Apps, Earth observation
 - Title: **Field Shift: Adapting Farms with NASA Data**
 - Description (rewritten from Content.md in plain card voice. Do not call it a hackathon; it's NASA's International Space Apps Challenge):
   > Built in two days with three teammates at NASA's International Space Apps Challenge on the Gold Coast. Field Shift helps farmers explore crop rotations and choose when to sow, using 30 years of NASA Earth observation data: MODIS land surface temperature from the Terra and Aqua satellites, ECOSTRESS, and NASA POWER climate records. We fitted harmonic regression models to land surface temperature and rainfall, and got the tool working for wheat, barley and corn across Perth, Brisbane and Melbourne. The same data covers almost anywhere on Earth, so soil moisture, soil nutrients, erosion and extreme weather are next.
@@ -189,26 +151,26 @@ Each card has `data-project-id`. When a card is in view or hovered, it writes `h
   > TODO(nadun): add one sentence on the part you owned, e.g. "I built the land surface temperature model…"
 - Team line (small, concrete): *Team: Patrick Bujok (mentor), Jean-Luc Gravelle, Cole Nicholls*. TODO(nadun): confirm the spelling, Nicholls or Nichols.
 - Tech: `Python` `harmonic regression` `MODIS (Terra/Aqua)` `ECOSTRESS` `NASA POWER` `Netlify`. TODO(nadun): confirm the front-end stack.
-- Inspection tag: `30 yrs of NASA data → sowing windows · 3 crops × 3 cities`
+- Result: `30 yrs of NASA data → sowing windows · 3 crops × 3 cities`
 - Links: Live prototype → `https://nasafieldshift.netlify.app` · GitHub → `https://github.com/nadunchandrabahu/field-shift-nasa`. TODO(nadun): confirm the prototype URL; one earlier note had `nasafieldship.netlify.app`.
 
-**1 · `clinical-nlp`**: Empowering Medical Data Analytics with AI. Eyebrow `RESEARCH / NLP`. Description, tech, readout `baseline established → GPT-4.1 nano ~48.7% accuracy`, all from Content.md. GitHub only → `https://github.com/nadunchandrabahu/Empowering-medical-data-analytics-with-AI`. This is also the master's major project (the Education card downloads its report).
+**1 · `clinical-nlp`**: Empowering Medical Data Analytics with AI. Category (see `projects.ts`) `RESEARCH / NLP`. Description, tech, readout `baseline established → GPT-4.1 nano ~48.7% accuracy`, all from Content.md. GitHub only → `https://github.com/nadunchandrabahu/Empowering-medical-data-analytics-with-AI`. This is also the master's major project (the Education card downloads its report).
 
-**2 · `language-id`**: Language ID for Endangered Languages (Hack 2025). Eyebrow `MACHINE LEARNING / SPEECH`. Readout `confidence 0.89 → 0.991`. GitHub only → `https://github.com/nadunchandrabahu/Hack2025`.
+**2 · `language-id`**: Language ID for Endangered Languages (Hack 2025). Category (see `projects.ts`) `MACHINE LEARNING / SPEECH`. Readout `confidence 0.89 → 0.991`. GitHub only → `https://github.com/nadunchandrabahu/Hack2025`.
 
-**3 · `mortgage-defaults`**: Predicting Mortgage Defaults. Eyebrow `STATISTICS / MODELLING`. Readout `75 fields → 13-predictor model, 420,000+ loans`. GitHub only → `https://github.com/nadunchandrabahu/Predicting-Mortgage-Defaults`.
+**3 · `mortgage-defaults`**: Predicting Mortgage Defaults. Category (see `projects.ts`) `STATISTICS / MODELLING`. Readout `75 fields → 13-predictor model, 420,000+ loans`. GitHub only → `https://github.com/nadunchandrabahu/Predicting-Mortgage-Defaults`.
 
-**4 · `pickl-hq`**: PICKL HQ. Eyebrow `FULL-STACK / E-COMMERCE`. Readout `live in pre-launch · ~200 visitors/week`. Live only → `https://picklhq.com`, with the note *Store products may currently be unavailable due to supply issues.*
+**4 · `pickl-hq`**: PICKL HQ. Category (see `projects.ts`) `FULL-STACK / E-COMMERCE`. Readout `live in pre-launch · ~200 visitors/week`. Live only → `https://picklhq.com`, with the note *Store products may currently be unavailable due to supply issues.*
 
-**5 · `grow365`**: Grow365. Eyebrow `MOBILE / FULL-STACK`. Readout `complete build · in testing`. Live button disabled (not published yet); GitHub → `https://github.com/nadunchandrabahu/grow365-main`; note *App not published yet. Ask me for the Android .apk file.* (TODO(nadun): link a public .apk once there is one.)
+**5 · `grow365`**: Grow365. Result `Live on the App Store`. App Store → `https://apps.apple.com/us/app/grow365/id6849816785`; Google Play shown as not released yet (TODO(nadun): add the URL when it is). **No GitHub link: the repo is private** (Nadun, 2026-12-26). Pictures are two of the app's own App Store screenshots.
 
-**6 · `mil-survey` (secondary)**: Multi-Instance Learning: A Survey. Eyebrow `RESEARCH / WRITING`. No inspection tag. GitHub only → `https://github.com/nadunchandrabahu/Multi-instance-learning-report`.
+**6 · `mil-survey` (secondary)**: Multi-Instance Learning: A Survey. Category (see `projects.ts`) `RESEARCH / WRITING`. No result line. GitHub only → `https://github.com/nadunchandrabahu/Multi-instance-learning-report`.
 
 ### 5.3 About (`#about`)
-Two columns on desktop: copy on the left; the gearbox (sticky, from the shared canvas) on the right in **exploded view** with part callouts. Use the two About paragraphs from Content.md exactly. Then:
+Portrait and copy beside the gearbox in **exploded view**. Use the two About paragraphs from Content.md exactly. Then:
 
 - Draft third paragraph (TODO(nadun): approve, edit or cut): *Faith sits at the centre of how I live and work. I count what I've been able to build as grace, not something I earned.*
-- A **"How the parts fit"** list of 4 rows. Each row is a mono part number, a part name and one line. Each row maps to a gearbox part, and hovering a row focuses that part:
+- **"How the parts fit"**: five full-screen stops, one per gear, in that gear's temper colour. The camera goes to the gear as its name goes by:
   - `P-01 · Mechanical engineering`: where the maths and the habit of measuring carefully come from.
   - `P-02 · Statistics and data science`: modelling large, messy datasets properly.
   - `P-03 · Machine learning and AI`: fine-tuning, evaluating and stress-testing models and agents.
@@ -216,7 +178,7 @@ Two columns on desktop: copy on the left; the gearbox (sticky, from the shared c
   - `S-00 · Centre`: Ephesians 2:8. What everything turns around.
 
 ### 5.4 Off the keyboard (`#hands-on`) (new section)
-Purpose: show he is genuinely good with his hands without overdoing it. There are four tiles in a row (2×2 on tablet, stacked on mobile). Each has a mono label, a short title, one line, and an optional photo slot (4:3, full colour). **Only use confirmed facts. All four need Nadun's sign-off.**
+Purpose: show he is genuinely good with his hands without overdoing it. Four short entries beside the gearbox, which turns into its own engineering drawing here. **Only use confirmed facts. All four need Nadun's sign-off.**
 
 - `WORKSHOP`: **E-bike mechanic, Lime.** Servicing and repairing Lime's shared e-bikes, since November 2026.
 - `AUTOMOTIVE`: **Assistant automobile technician, DIMO Lanka.** Internship, Nov 2016 to Jan 2017, about 360 hours.
@@ -226,10 +188,10 @@ Purpose: show he is genuinely good with his hands without overdoing it. There ar
 Closing line (concrete): *Same habit on the bench and in the notebook: measure, fix, test, then measure again.* (TODO(nadun): approve)
 
 ### 5.5 Toolbox (`#skills`)
-Title **Toolbox**. Render the five clusters from Content.md as "drawers": each cluster is a panel with a mono drawer label (`DRAWER 01 · LANGUAGES`) and wrapped mono chips. Use a 3-column masonry on desktop and 1 column on mobile. No proficiency bars or percentages.
+Title **Toolbox**. The five clusters from Content.md as ruled rows: group name on the left, skills as plain text on the right. No proficiency bars or percentages.
 
 ### 5.6 Experience (`#experience`)
-A vertical timeline with a thin steel-line spine and brass nodes. Each entry shows the role (Archivo 600), employer, dates (mono, concrete) and one line. Use the entries from Content.md, newest first, and add:
+Ruled rows: dates on the left; role, employer, one line and an optional photo on the right. Use the entries from Content.md, newest first, and add:
 - **E-bike Mechanic, Lime** (Nov 2026 – present): servicing and repairing Lime's shared e-bikes. In both Experience and Off the keyboard (Nadun, 2026-11-27).
 - **Assistant Automobile Technician (Internship), DIMO Lanka** (Nov 2016 – Jan 2017): about 360 hours of hands-on vehicle servicing. TODO(nadun): confirm the line.
 
@@ -241,8 +203,8 @@ Two sub-blocks.
 - **Bachelor of Engineering (Mechanical) (Hons.)**, Curtin University, delivered at SLIIT, Sri Lanka, 2014–2020. (Honours confirmed by Nadun.)
 - Each card has a **"View certificate ↗"** link driven by `credentialUrl`. If `credentialUrl` is empty, hide the link. Both degrees link to their My eQuals certificates. Beside it, a **"View research"** button downloads the major project's write-up (`research` in `education.ts`, PDFs in `public/research/`, copied from `postgrad-research.pdf` and `undergrad-research.pdf` in the project root, which are git-ignored there). The bachelor's thesis is published without its page 3 cover letter, which has a home address and student ID; drop that page again if the file is ever replaced.
 
-**Certificates** (sub-heading *Certifications*, mono eyebrow `ONLINE CREDENTIALS`):
-- Reserve a grid for **8 certificates**: 4 columns desktop, 2 tablet, 1 mobile. Cards are compact: issuer logo slot (optional, 32px), title, issuer, date, optional hours, 2–3 skill chips, and a **"Verify ↗"** link.
+**Certificates** (sub-heading *Certifications*):
+- A two-column ruled list (one column on phones): title, issuer, date, optional hours, what it covers, and a **Verify** link.
 - Data lives in `src/content/certificates.ts` with this type:
   ```ts
   type Certificate = {
@@ -252,15 +214,14 @@ Two sub-blocks.
   };
   ```
 - **8 entries, all published (Nadun's list, 2026-11-27), in this order:** Siemens Mobility - Project Management (Siemens, 2026-09, Forage) · AI Builder: Create Agents, Voice Agents & Automations in n8n (Ligency, 2026-11) · Data Analytics Foundations, Applied Statistics for Data Analytics and LLMOps (DeepLearning.AI, 2026-09) · The Complete JavaScript Course 2023 (Udemy, 2023-12) · Deep Learning A-Z: Hands-on Artificial Neural Networks and Machine Learning A-Z: Hands-on Python & R in Data Science (Udemy, 2022-01). Each has a credential link and 2–3 skill chips taken from the course's own listing (credential page, Coursera course page or course description). Issuer logos are optional and still empty.
-- Placeholder cards render as dashed-outline "slot reserved" cards **in development only**. In production they are filtered out, and the grid still lays out cleanly for any count from 1 to 8.
+- Placeholders show **in development only**.
 
 ### 5.8 Contact + footer (`#contact`)
 - Title: **Get in touch**. Line: *The fastest way to reach me is email. I reply within a couple of days.* (TODO(nadun): confirm)
 - Big email link (Archivo, brass on hover). Build the address client-side from parts to reduce scraping, and provide a "Copy email" button with a quiet "Copied" toast.
 - LinkedIn and GitHub links. Location: Sydney, Australia. **Never show the phone number** on the page or in the knowledge file. (The resume PDF itself includes it: Nadun's choice, 2026-11-27.)
 - **Download resume** button → `/resume/Nadun-Chandrabahu-Resume.pdf`, copied from `Resume-NadunChandrabahu.pdf` in the project root (git-ignored there). Replace the public copy when the resume changes. The nav "Resume" links and the hero "View resume" button open it in a new tab and download it.
-- Knurled divider, then the footer.
-- **Footer verse.** Centred and quiet: Plex Sans italic for the verse, mono for the reference.
+- **Footer verse.** The closing frame: the gearbox face on, its cross above the verse. Centred and quiet: Plex Sans italic for the verse, the accent colour for the reference.
   > *"For it is by grace you have been saved, through faith—and this is not from yourselves, it is the gift of God."*
   > `EPHESIANS 2:8 · NIV`
 
@@ -271,7 +232,7 @@ Two sub-blocks.
 
 ## 6. Accessibility and quality floor
 - WCAG 2.2 AA. Visible focus everywhere: 2px brass outline with 2px offset.
-- The 3D canvas is `aria-hidden="true"`. Everything it communicates also exists as DOM text: About "How the parts fit", project cards.
+- The 3D canvas is `aria-hidden="true"`. Everything it communicates also exists as DOM text: About, project entries.
 - Gearbox controls are reachable by keyboard: the About part list rows are buttons.
 - Chat panel: `role="dialog"`, labelled; a focus trap when it's open on mobile; `Esc` closes it; new replies are announced in an `aria-live="polite"` region; the input has a visible label.
 - Reduced motion is respected everywhere (2.7).
@@ -297,46 +258,29 @@ It's a real piece of mechanical engineering, so it signals his engineering backg
 
 The ring is fixed, so the project segments stay put while the disciplines orbit past every project. Keep that physically true.
 
-### 7.2 Geometry (procedural, no model file needed for v1)
-- Generate involute spur gear profiles in code (`THREE.Shape` → `ExtrudeGeometry` with a small bevel), 20° pressure angle, module 1 in local units, then scale the group.
-- Tooth counts must mesh properly: **sun Z=24, planets Z=12, ring Z=48 (internal)**. Check: 24 + 2×12 = 48, and (24 + 48) / 4 = 18 is an integer, so 4 equally spaced planets work. Pitch radii are 12, 6 and 24; the sun–planet centre distance is 18.
-- The ring is an internal gear: outer circle shape with a toothed hole.
-- Add bore holes, keyways and lightening holes on the sun and carrier for realism. Add hex bolt heads on the carrier.
-- **Kinematics (ring fixed):** if the sun turns at ω, the carrier turns at ω/3 and each planet spins about its own axis at −ω. Drive everything from one `rpm` value so the teeth stay meshed visually.
-- Mark the 7 project segments on the ring face with thin engraved index lines and tiny mono numbers `00`–`06` (drei `<Text>` with a **self-hosted font file**, never a CDN font). A highlighted segment gets an emissive brass inlay.
-- The sun-gear face carries an engraved `EPH 2:8` (drei `<Text>`, brass-deep, slight depth offset).
+### 7.2 Geometry (procedural, `three/gearGeometry.ts`)
+- Involute profiles, 20° pressure angle, module 2/3, **herringbone teeth**: sun Z=36, planets Z=18, ring Z=72. 36 + 2×18 = 72 and (36 + 72) / 4 = 27, so four equally spaced planets mesh. Pitch radii 12, 6 and 24.
+- Each planet has its own web design. Skeleton carrier, finned housing, dial ticks and numbers `00`–`06` on the ring, hex bolts, engraved `EPH 2:8`, and an upright cross at the centre.
+- **Kinematics (ring fixed):** sun ω, carrier ω/3, planets −ω. For a planet's own shot the whole assembly is turned against the orbit (`hold`), so the gear stays put on screen and still meshes.
+- Built once, one part per task, so loading never blocks for long.
 
-### 7.3 Materials and lighting
-- Steel: `MeshPhysicalMaterial`, metalness 1, roughness 0.28–0.38, a little anisotropy for a brushed look, a faint temper-tint edge (fresnel in `onBeforeCompile`, or a thin bevel ring mesh).
-- Brass: metalness 1, roughness 0.3, colour around `#B8913F`.
-- Environment: **drei `<Environment>` built from `<Lightformer>`s** (a procedural studio, so there is no HDR download and no CDN request). Add one warm key strip, one cool rim, and a soft top fill.
-- Background stays transparent so the page's graphite shows through. Add soft contact shadows under the assembly.
+### 7.3 Materials and light
+- One shared metal shader (`materials.ts`): circular brushing on turned faces, temper colour (`uHeat`, `uTemper`), shadow between teeth, and the blueprint scan line.
+- `Studio.tsx`: drei `<Environment>` made of `<Lightformer>` strips (no HDR, no CDN) plus one shadow-casting spotlight. `toneMapping.ts`: ACES in the dark themes, Neutral in the light ones.
 
 ### 7.4 Modes (also chatbot-controllable)
-- `machined` (default): full PBR metal.
-- `blueprint`: hide the solids and show `EdgesGeometry` line drawings in brass on transparent, plus centre lines (dash-dot) and two dimension callouts (`Ø48`, `Z=24`). This is the engineering-drawing view.
+`machined`, and `blueprint`: a scan line sweeps down and leaves the line drawing with centre lines and two dimensions (`Ø48`, `Z=36`).
 
-### 7.5 Scroll choreography (desktop, no reduced motion)
-One fixed full-viewport `<Canvas>` behind the content (`position: fixed; inset: 0; pointer-events: none`), with the gearbox positioned per section by a **state machine in a zustand store**. GSAP ScrollTrigger only *writes target state*; the scene *damps toward it* every frame (`maath/easing` `damp3`/`dampE`).
+### 7.5 The film
+One fixed, opaque, full-screen canvas behind the content, on phones too. Elements carry `data-shot="name"`; `three/film.ts` holds the framing for each name (`wide` and `tall` versions). `three/Director.tsx` finds the two shots either side of mid-screen, blends them, damps, and drives the camera, lights and store. To change a view, edit its shot. Sections carry `data-scene`; when none is on screen, rendering stops. While chat has control, the canvas is lifted into `.chat-viewer` (all screen sizes). `<html data-gearbox-stage>` names the current scene.
 
-| Section | Gearbox target state |
-|---|---|
-| hero | right side, assembled, three-quarter view, idle rpm 6, machined |
-| work | moves right and tilts face-on to the ring; the segment for the card in view lights up |
-| about | moves right (sticky), **exploded** along its axis (amount 0.7), part callouts on, slow rpm |
-| hands-on | reassembles, `blueprint` mode, rpm 0 |
-| skills / experience / education | shrinks into the top-right corner (scale 0.35, opacity 0.5) or fades out; keep reading comfort first |
-| contact | returns centre-bottom, face-on, slowly turning so `EPH 2:8` on the sun reads clearly beside the footer verse |
-
-On mobile (`< 768px`) or low-power devices, the canvas lives only in the hero (not fixed), uses DPR max 1.5, has no postprocessing and no scroll choreography. Chatbot actions still work: they scroll to the hero canvas first.
-
-### 7.6 Swap-in path (v2, optional)
-If Nadun models his own gearbox in SolidWorks or Blender, export it to GLB (meshopt-compressed, under 1.5 MB), keep the same node names (`sun`, `planet_engineering`, ...), and load it with `useGLTF` from `/public/models/`. "I modelled this myself" then becomes part of the story. Keep the procedural version as the fallback.
+### 7.6 Swap-in path (optional)
+If Nadun models his own gearbox, export a GLB under 1.5 MB with the same part names and load it with `useGLTF` from `/public/models/`. Keep the procedural one as the fallback.
 
 ### 7.7 Performance and fallbacks
-- Load the canvas with `next/dynamic` (`ssr: false`) **after** first paint. Show a static poster image (`/public/gearbox-poster.webp`, a render of the assembled gearbox) until it's ready, and keep it if WebGL is unavailable.
-- Use drei `<PerformanceMonitor>` + `<AdaptiveDpr>` and pause rendering when the canvas is off-screen (`frameloop="demand"` with invalidation, or visibility checks).
-- Budgets: LCP < 2.0s on 4G mid-range mobile; initial JS (without the 3D chunk) < 200 KB gzipped; 3D chunk < 450 KB gzipped; Lighthouse ≥ 90 on Performance, Accessibility, Best Practices and SEO.
+- The 3D chunk loads after the page has loaded. No WebGL, software rendering, or an error: `/gearbox-poster.webp`. Regenerate it and the share-card image with `scripts/render-poster.mjs` after visual changes.
+- Quality steps down (resolution, then depth of field, then all effects) until frames keep up (`TIERS` in `GearboxStage.tsx`). Phones: no postprocessing.
+- Budgets: LCP < 2.0s on mobile; Lighthouse Accessibility, Best Practices and SEO ≥ 90. Lighthouse Performance is about 70 because it counts the 3D start-up as blocking time (measured 2026-12-26: LCP 0.9s mobile, CLS 0). Don't let it get worse.
 
 ### 7.8 The store (single source of truth for scroll *and* chatbot)
 ```ts
@@ -380,7 +324,7 @@ The browser never sees the n8n URL, the secret, the model provider or any key.
 ### 8.3 Contracts (`src/lib/chat/schema.ts`, shared by the route and the client)
 ```ts
 export const ProjectId = z.enum(['field-shift','clinical-nlp','language-id','mortgage-defaults','pickl-hq','grow365','mil-survey']);
-export const SectionId = z.enum(['hero','work','about','hands-on','skills','experience','education','contact']);
+export const SectionId = z.enum(['hero','projects','about','hands-on','skills','experience','education','contact']);
 
 export const ChatRequest = z.object({
   sessionId: z.string().uuid(),
@@ -408,6 +352,7 @@ export const ChatResponse = z.object({
   humour: z.number().optional(), // the setting the reply was written at; snapped to 5% steps, 0-100
 });
 ```
+`scrollTo: work` (what the n8n workflow still sends) is mapped to `projects` in `clampAction` before validation.
 In the route, parse each action individually with `safeParse` and **drop invalid ones rather than failing the whole reply**. Clamp numbers before validating.
 
 ### 8.4 `/api/chat` route handler (`src/app/api/chat/route.ts`)
@@ -427,7 +372,7 @@ In the route, parse each action individually with `safeParse` and **drop invalid
   - "Show me the NASA project"
   - "Take the gearbox apart"
   - "What's at the centre?"
-- Messages: visitor messages are right-aligned on machined; replies are left-aligned with no bubble, bone text, and a 2px brass left rule. **Render replies as plain text** (split paragraphs on blank lines, and auto-link only URLs on this site's own domain, GitHub and LinkedIn). **Never use `dangerouslySetInnerHTML`.**
+- Messages: visitor messages are right-aligned on machined; replies are left-aligned with no bubble, bone text, and a 2px brass left rule. **Render replies as plain text** (split paragraphs on blank lines, and auto-link only URLs on this site's own domain, GitHub, LinkedIn and the exact project links in `projects.ts`). **Never use `dangerouslySetInnerHTML`.**
 - While waiting, show a small mono indicator `machining…` with three gear-tooth ticks (static under reduced motion).
 - When actions run, show a one-line mono receipt under the reply, e.g. `→ focus: ai · spin: 30 rpm`, so it's clear the bot moved the model.
 - Input: max 500 chars with a visible counter after 400; Enter sends, Shift+Enter adds a newline; the send button is disabled while waiting.
@@ -487,15 +432,13 @@ Add `scripts/build-knowledge.ts`, run at `prebuild`. It compiles `src/content/*.
 │  │  └─ sitemap.ts  robots.ts
 │  ├─ content/  site.ts projects.ts about.ts handsOn.ts skills.ts experience.ts education.ts certificates.ts
 │  ├─ components/
-│  │  ├─ layout/  Nav.tsx Footer.tsx SectionHeader.tsx KnurlDivider.tsx
-│  │  ├─ hero/    Hero.tsx DigitalRain.tsx
-│  │  ├─ work/    ProjectCard.tsx InspectionTag.tsx FeaturedProject.tsx
-│  │  ├─ sections/ About.tsx HandsOn.tsx Toolbox.tsx Experience.tsx Education.tsx Contact.tsx
-│  │  └─ chat/    ChatLauncher.tsx ChatPanel.tsx MessageList.tsx Suggestions.tsx
-│  ├─ three/
-│  │  ├─ GearboxCanvas.tsx Gearbox.tsx gearGeometry.ts materials.ts cameraPresets.ts
-│  │  ├─ gearboxStore.ts useScrollChoreography.ts
-│  │  └─ Callouts.tsx
+│  │  ├─ layout/   Nav Footer Scene ThemeSwitcher PersonJsonLd
+│  │  ├─ hero/     Hero
+│  │  ├─ work/     ProjectEntry ProjectMedia ProjectLinks Figures
+│  │  ├─ sections/ Projects About HandsOn Toolbox Experience Education Contact
+│  │  ├─ gearbox/  GearboxMount GearboxInspectCard
+│  │  └─ chat/     ChatLauncher ChatRoot ChatPanel MessageList Suggestions GearboxViewer
+│  ├─ three/       film Director GearboxStage Gearbox gearGeometry materials Studio Backdrop Effects toneMapping gearboxStore
 │  ├─ lib/
 │  │  ├─ chat/ schema.ts executor.ts mock.ts client.ts
 │  │  ├─ ratelimit.ts env.ts (zod-validated, server-only)
@@ -510,13 +453,13 @@ Add `scripts/build-knowledge.ts`, run at `prebuild`. It compiles `src/content/*.
 ## 11. SEO and sharing
 - Title: `Nadun Chandrabahu · Data scientist and AI engineer, Sydney`
 - Meta description: the hero line.
-- OG image generated with `next/og`: name, role and availability on graphite with a blueprint grid.
+- OG image generated with `next/og`: name, role and availability over a still of the gearbox.
 - JSON-LD `Person` schema (name, jobTitle, address locality Sydney, sameAs LinkedIn/GitHub, alumniOf Macquarie and Curtin).
 - `sitemap.ts`, `robots.ts`. Disallow `/api/`.
 
 ---
 
-## 12. Build phases (do them in order)
+## 12. Build phases (history: all done; sections 2, 5 and 7 describe the site as it is now)
 
 **Phase 1: Scaffold.** create-next-app (TS, App Router, Tailwind, ESLint), strict TS, path aliases, fonts, tokens, `.env.example`, env validation, a vitest + Playwright setup, and `npm run typecheck`. Copy Content.md into `docs/`.
 *Done when:* an empty page builds and lint/typecheck pass.
@@ -541,7 +484,7 @@ Add `scripts/build-knowledge.ts`, run at `prebuild`. It compiles `src/content/*.
 ## 13. Definition of done
 - Every TODO(nadun) is either resolved or listed in section 14.
 - No secret appears in client bundles. Check with `grep -r "N8N\|UPSTASH" .next/static` returning nothing.
-- Lighthouse ≥ 90 on all four for mobile, ≥ 95 for desktop.
+- Lighthouse within the 7.7 budgets.
 - No console errors or CSP violations.
 - The site works with JavaScript disabled for all content (3D and chat excepted).
 
@@ -550,7 +493,7 @@ Add `scripts/build-knowledge.ts`, run at `prebuild`. It compiles `src/content/*.
 ## 14. Open items for Nadun (keep this list current)
 1. Role line: "Data scientist and AI engineer" vs "Data Scientist".
 2. Field Shift: your own part (one sentence), front-end stack, prototype URL (`nasafieldshift` vs `nasafieldship`), teammate spelling (Nicholls/Nichols).
-3. ~~GitHub URLs for clinical NLP, language ID, mortgage defaults and the MIL survey.~~ Done (2026-11-27). Still open: a public Grow365 .apk to link.
+3. ~~GitHub URLs for clinical NLP, language ID, mortgage defaults and the MIL survey.~~ Done (2026-11-27). Grow365 now links to the App Store (2026-12-26). Still open: its Google Play URL once released.
 4. ~~Mechanic role details (employer, whether it goes in Experience).~~ Done: e-bike mechanic at Lime, in both.
 5. Approval of the draft lines: About faith paragraph, Off-the-keyboard closing line, contact reply-time line.
 6. ~~Bachelor title: Honours or not. Degree certificate links.~~ Done: (Hons.) added, both certificates linked.

@@ -11,6 +11,10 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "on-first-retry",
+    // Full Chromium with the GPU, where there is one, so the 3D scene runs as
+    // it does for visitors. Without one the site shows its poster instead.
+    channel: "chromium",
+    launchOptions: { args: ["--enable-gpu", "--ignore-gpu-blocklist"] },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

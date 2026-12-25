@@ -28,9 +28,9 @@ const inViewport = (el: Element | null) => {
   return r.bottom > 80 && r.top < window.innerHeight - 80 && r.width > 0;
 };
 
-/** On desktop the gearbox joins the chat in its own viewer (GearboxViewer). */
+/** The gearbox joins the chat in its own viewer (GearboxViewer), on every screen size. */
 export const hasChatViewer = () =>
-  document.documentElement.hasAttribute("data-gearbox-stage") && window.matchMedia("(min-width: 1024px)").matches;
+  document.documentElement.hasAttribute("data-gearbox-stage");
 
 export function domDeps(reducedMotion: boolean): ExecutorDeps {
   const behavior: ScrollBehavior = reducedMotion ? "auto" : "smooth";
@@ -42,8 +42,8 @@ export function domDeps(reducedMotion: boolean): ExecutorDeps {
     reset: () => store().reset(),
     async showGearbox() {
       if (hasChatViewer()) return;
-      // Phones and hero-only layouts: the gearbox lives in the hero.
-      const hero = document.querySelector('[data-gearbox-slot="hero"]');
+      // Reduced motion or no WebGL: the gearbox stays in the hero.
+      const hero = document.getElementById("hero");
       if (!hero || inViewport(hero)) return;
       markScroll();
       document.getElementById("hero")?.scrollIntoView({ behavior, block: "start" });

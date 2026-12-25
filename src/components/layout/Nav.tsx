@@ -1,13 +1,12 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { sections, site, type SectionId } from "@/content/site";
 import { SHOW_PLACEHOLDERS } from "@/content/types";
 import { AskAiButton } from "@/components/chat/ChatLauncher";
 import { ResumeLink } from "@/components/ui/ResumeLink";
 import { scrollIntoViewAccurately } from "@/lib/accurateScroll";
-import { KnurlDivider } from "./KnurlDivider";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
 const navItems = sections.filter((s) => s.nav);
@@ -38,7 +37,7 @@ function useActiveSection(): SectionId | null {
 }
 
 /**
- * In-page links (#work, #contact, "Back to top"…) scroll with
+ * In-page links (#projects, #contact, "Back to top"…) scroll with
  * scrollIntoViewAccurately instead of the browser's jump, so they land on
  * the section even while lazily rendered sections change height on the way.
  * The URL hash and keyboard focus move as they would natively. Without
@@ -65,58 +64,64 @@ function useAccurateInPageLinks() {
   }, []);
 }
 
+/** True once the page has moved, so the header can gain a background. */
+function useScrolled(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("scroll", onChange, { passive: true });
+      return () => window.removeEventListener("scroll", onChange);
+    },
+    () => window.scrollY > 24,
+    () => false,
+  );
+}
+
 export function Nav() {
   useAccurateInPageLinks();
   const active = useActiveSection();
+  const scrolled = useScrolled();
   const menuRef = useRef<HTMLDivElement>(null);
   const closeMenu = () => menuRef.current?.hidePopover();
-
-  const resumeClass = site.resume.available
-    ? "border-steel-line text-bone hover:border-brass hover:text-brass"
-    : "border-dashed border-brass/60 text-brass";
-  const resumeTitle = site.resume.available
-    ? undefined
-    : "TODO(nadun): resume PDF not supplied yet";
+  const resumeTitle = site.resume.available ? undefined : "TODO(nadun): resume PDF not supplied yet";
 
   return (
-    <header className="sticky top-0 z-50 bg-cast/85 backdrop-blur-md">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${scrolled ? "bg-graphite/80 backdrop-blur-lg" : "nav-scrim"}`}
+    >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-16 max-w-[88rem] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12"
       >
-        <a
-          href="#hero"
-          className="grid size-11 place-items-center rounded-machined border border-steel-line bg-cast font-display text-base font-extrabold tracking-wide text-brass shadow-machined [font-stretch:120%]"
-        >
+        <a href="#hero" className="-ml-1 inline-flex min-h-11 items-center px-1 font-display text-lg font-bold tracking-tight text-bone [font-stretch:118%]">
           <span aria-hidden="true">{site.monogram}</span>
           <span className="sr-only">{site.name}, back to top</span>
         </a>
 
-        <div className="flex items-center gap-2 lg:gap-3">
-          <ul className="hidden items-center gap-1 lg:flex">
+        <div className="flex items-center gap-1 lg:gap-2">
+          <ul className="hidden items-center lg:flex">
             {navItems.map((item) => (
               <li key={item.id}>
                 <a
                   href={`#${item.id}`}
                   aria-current={active === item.id ? "location" : undefined}
-                  className="relative inline-flex min-h-11 items-center px-3 text-small text-concrete transition-colors hover:text-bone aria-[current=location]:text-brass"
+                  className="inline-flex min-h-11 items-center px-3 text-small text-bone/85 transition-colors hover:text-bone aria-[current=location]:text-bone"
                 >
                   {item.nav}
                 </a>
               </li>
             ))}
             {showResume ? (
-              <li className="ml-2">
+              <li>
                 <ResumeLink
                   title={resumeTitle}
-                  className={`inline-flex min-h-9 items-center rounded-sm border px-3 font-mono text-mono-label uppercase tracking-[0.08em] transition-colors ${resumeClass}`}
+                  className="inline-flex min-h-11 items-center px-3 text-small text-bone/85 transition-colors hover:text-bone"
                 >
                   Resume
                 </ResumeLink>
               </li>
             ) : null}
-            <li className="ml-3">
-              <AskAiButton variant="nav" />
+            <li className="mx-3">
+              <AskAiButton className="btn btn-line min-h-10 px-4" />
             </li>
           </ul>
 
@@ -125,58 +130,50 @@ export function Nav() {
           <button
             type="button"
             popoverTarget="site-menu"
-            className="inline-flex size-11 items-center justify-center rounded-machined border border-steel-line text-bone lg:hidden"
+            className="-mr-2 inline-flex size-11 items-center justify-center text-bone lg:hidden"
           >
-            <Menu aria-hidden="true" className="size-5" />
+            <Menu aria-hidden="true" className="size-6" />
             <span className="sr-only">Open menu</span>
           </button>
         </div>
       </nav>
-      <KnurlDivider />
+      <div aria-hidden="true" className="temper-line" />
 
       <div
         id="site-menu"
         ref={menuRef}
         popover="auto"
         aria-label="Site menu"
-        className="sheet-menu m-0 ml-auto h-dvh max-h-none w-full max-w-sm flex-col border-0 border-l border-steel-line bg-cast p-0 text-bone [&:popover-open]:flex"
+        className="sheet-menu m-0 h-dvh max-h-none w-full max-w-none flex-col border-0 bg-graphite p-0 text-bone [&:popover-open]:flex"
       >
-        <div className="flex h-16 items-center justify-between px-4">
-          <span className="eyebrow text-concrete">Menu</span>
+        <div className="flex h-16 shrink-0 items-center justify-end px-5 sm:px-8">
           <button
             type="button"
             popoverTarget="site-menu"
             popoverTargetAction="hide"
-            className="inline-flex size-11 items-center justify-center rounded-machined border border-steel-line"
+            className="-mr-2 inline-flex size-11 items-center justify-center"
           >
-            <X aria-hidden="true" className="size-5" />
+            <X aria-hidden="true" className="size-6" />
             <span className="sr-only">Close menu</span>
           </button>
         </div>
-        <KnurlDivider />
-        <ul className="flex flex-col gap-1 p-4">
+        <ul className="flex flex-1 flex-col justify-end gap-1 overflow-y-auto px-5 pb-10 sm:px-8">
           {navItems.map((item) => (
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
                 onClick={closeMenu}
                 aria-current={active === item.id ? "location" : undefined}
-                className="flex min-h-12 items-center justify-between border-b border-steel-line font-display text-h3 font-semibold aria-[current=location]:text-brass"
+                className="display flex min-h-14 items-center text-[clamp(2rem,10vw,3.25rem)] leading-tight aria-[current=location]:text-brass"
               >
                 {item.nav}
-                <span className="font-mono text-mono-label text-concrete">
-                  {sections.find((s) => s.id === item.id)?.number}
-                </span>
               </a>
             </li>
           ))}
           {showResume ? (
-            <li className="mt-4">
-              <ResumeLink
-                title={resumeTitle}
-                className={`inline-flex min-h-11 items-center rounded-sm border px-4 font-mono text-mono-label uppercase tracking-[0.08em] ${resumeClass}`}
-              >
-                Resume
+            <li className="mt-6">
+              <ResumeLink title={resumeTitle} className="btn btn-line">
+                View resume
               </ResumeLink>
             </li>
           ) : null}

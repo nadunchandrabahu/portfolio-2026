@@ -175,6 +175,10 @@ describe("linkify", () => {
   });
 
   it("never links non-https external URLs or script URLs", () => {
+    // Project links on the site are fine, but only those exact pages.
+    const app = "https://apps.apple.com/us/app/grow365/id6849816785";
+    expect(linkify(`Get it here: ${app}.`, host)).toContainEqual({ text: app, href: app, external: true });
+    expect(linkify("https://apps.apple.com/us/app/other/id1", host).some((s) => s.href)).toBe(false);
     expect(linkify("http://github.com/x javascript:alert(1)", host).some((s) => s.href)).toBe(false);
   });
 

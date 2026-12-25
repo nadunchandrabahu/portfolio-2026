@@ -81,10 +81,12 @@ export type ChatResponse = z.infer<typeof ChatResponse>;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-/** Clamp the numeric fields of an action-shaped object before validation. */
+/** Clamp numbers and map old names in an action-shaped object before validation. */
 function clampAction(raw: unknown): unknown {
   if (typeof raw !== "object" || raw === null) return raw;
   const action = { ...(raw as Record<string, unknown>) };
+  // The Projects section used to be "work"; the n8n workflow and older tabs still say so.
+  if (action.type === "scrollTo" && action.section === "work") action.section = "projects";
   if (action.type === "explode" && typeof action.amount === "number" && Number.isFinite(action.amount)) {
     action.amount = clamp(action.amount, 0, 1);
   }
