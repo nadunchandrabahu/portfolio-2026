@@ -45,7 +45,7 @@ Redesigned 2026-12-26 at Nadun's request ("cinematic, professional, modern wow f
 One continuous shot of a machined planetary gearbox (section 7) plays behind the whole page. Scrolling is the camera move. The colour story is real metallurgy: polished steel turns **straw, bronze, violet, then blue** as it is heated, and so do the four planet gears, the section accents and the scroll-progress line. Everything around the model stays quiet: big type, plain sentences, a lot of black.
 
 ### 2.2 Avoid (hard rules)
-- Glowing brains, neural-net graphs, circuit boards, robot heads, stock photos. A project without a screenshot gets a drawn figure that explains its problem from real facts (`work/Figures.tsx`), never stock art.
+- Glowing brains, neural-net graphs, circuit boards, robot heads, stock photos. A project without a screenshot gets a drawn figure that explains its problem from real facts (`work/Figures.tsx`), never stock art. Exception: `clinical-nlp` uses its original illustration (Nadun's request, 2026-12-26).
 - Purple/blue "AI gradients", glassmorphism, neon, terminal themes, custom cursors, typing effects, scroll-jacking or pinning
 - Uppercase or mono eyebrow labels, section numbers, chips in boxes, identical card grids, fade-up on every section
 - Overdone "rugged": rust, grunge, camo, skulls, stencil fonts
@@ -154,15 +154,15 @@ Entry, top to bottom (`work/ProjectEntry.tsx`): picture (screenshot or photo, ph
 - Result: `30 yrs of NASA data → sowing windows · 3 crops × 3 cities`
 - Links: Live prototype → `https://nasafieldshift.netlify.app` · GitHub → `https://github.com/nadunchandrabahu/field-shift-nasa`. TODO(nadun): confirm the prototype URL; one earlier note had `nasafieldship.netlify.app`.
 
-**1 · `clinical-nlp`**: Empowering Medical Data Analytics with AI. Category (see `projects.ts`) `RESEARCH / NLP`. Description, tech, readout `baseline established → GPT-4.1 nano ~48.7% accuracy`, all from Content.md. GitHub only → `https://github.com/nadunchandrabahu/Empowering-medical-data-analytics-with-AI`. This is also the master's major project (the Education card downloads its report).
+**1 · `grow365`**: Grow365. Result `Live on the App Store`. App Store → `https://apps.apple.com/us/app/grow365/id6849816785`; Google Play shown as not released yet (TODO(nadun): add the URL when it is). **No GitHub link: the repo is private** (Nadun, 2026-12-26). Pictures are two of the app's own App Store screenshots.
 
-**2 · `language-id`**: Language ID for Endangered Languages (Hack 2025). Category (see `projects.ts`) `MACHINE LEARNING / SPEECH`. Readout `confidence 0.89 → 0.991`. GitHub only → `https://github.com/nadunchandrabahu/Hack2025`.
+**2 · `clinical-nlp`**: Empowering Medical Data Analytics with AI. Category (see `projects.ts`) `RESEARCH / NLP`. Description, tech, readout `baseline established → GPT-4.1 nano ~48.7% accuracy`, all from Content.md. GitHub only → `https://github.com/nadunchandrabahu/Empowering-medical-data-analytics-with-AI`. This is also the master's major project (the Education card downloads its report).
 
-**3 · `mortgage-defaults`**: Predicting Mortgage Defaults. Category (see `projects.ts`) `STATISTICS / MODELLING`. Readout `75 fields → 13-predictor model, 420,000+ loans`. GitHub only → `https://github.com/nadunchandrabahu/Predicting-Mortgage-Defaults`.
+**3 · `language-id`**: Language ID for Endangered Languages (Hack 2025). Category (see `projects.ts`) `MACHINE LEARNING / SPEECH`. Readout `confidence 0.89 → 0.991`. GitHub only → `https://github.com/nadunchandrabahu/Hack2025`.
 
-**4 · `pickl-hq`**: PICKL HQ. Category (see `projects.ts`) `FULL-STACK / E-COMMERCE`. Readout `live in pre-launch · ~200 visitors/week`. Live only → `https://picklhq.com`, with the note *Store products may currently be unavailable due to supply issues.*
+**4 · `mortgage-defaults`**: Predicting Mortgage Defaults. Category (see `projects.ts`) `STATISTICS / MODELLING`. Readout `75 fields → 13-predictor model, 420,000+ loans`. GitHub only → `https://github.com/nadunchandrabahu/Predicting-Mortgage-Defaults`.
 
-**5 · `grow365`**: Grow365. Result `Live on the App Store`. App Store → `https://apps.apple.com/us/app/grow365/id6849816785`; Google Play shown as not released yet (TODO(nadun): add the URL when it is). **No GitHub link: the repo is private** (Nadun, 2026-12-26). Pictures are two of the app's own App Store screenshots.
+**5 · `pickl-hq`**: PICKL HQ. Category (see `projects.ts`) `FULL-STACK / E-COMMERCE`. Readout `live in pre-launch · ~200 visitors/week`. Live only → `https://picklhq.com`, with the note *Store products may currently be unavailable due to supply issues.*
 
 **6 · `mil-survey` (secondary)**: Multi-Instance Learning: A Survey. Category (see `projects.ts`) `RESEARCH / WRITING`. No result line. GitHub only → `https://github.com/nadunchandrabahu/Multi-instance-learning-report`.
 
@@ -323,7 +323,7 @@ The browser never sees the n8n URL, the secret, the model provider or any key.
 
 ### 8.3 Contracts (`src/lib/chat/schema.ts`, shared by the route and the client)
 ```ts
-export const ProjectId = z.enum(['field-shift','clinical-nlp','language-id','mortgage-defaults','pickl-hq','grow365','mil-survey']);
+export const ProjectId = z.enum(['field-shift','grow365','clinical-nlp','language-id','mortgage-defaults','pickl-hq','mil-survey']);
 export const SectionId = z.enum(['hero','projects','about','hands-on','skills','experience','education','contact']);
 
 export const ChatRequest = z.object({

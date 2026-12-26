@@ -6,26 +6,6 @@ import type { Figure } from "@/content/projects";
  * a stock photo. Colours follow the section's accent.
  */
 
-/** Clinical NLP: one abbreviation, several meanings. Common clinical expansions of "RA". */
-function Abbreviation() {
-  const senses = ["rheumatoid arthritis", "right atrium", "room air"];
-  return (
-    <figure className="grid aspect-[4/3] w-full grid-cols-[auto_1fr] items-center gap-x-[5%] p-[7%] sm:aspect-video" aria-label="The abbreviation RA can mean rheumatoid arthritis, right atrium or room air. The model has to pick the right one from context.">
-      <span aria-hidden="true" className="display text-[clamp(4.5rem,13vw,11rem)] leading-none text-bone">
-        RA
-      </span>
-      <ul aria-hidden="true" className="space-y-[0.9em] text-[clamp(0.95rem,1.5vw,1.45rem)] leading-tight">
-        {senses.map((sense, i) => (
-          <li key={sense} className={`flex items-center gap-[0.8em] ${i === 1 ? "font-medium text-brass" : "text-concrete"}`}>
-            <span className={`h-px w-[clamp(1rem,4vw,4rem)] shrink-0 ${i === 1 ? "bg-brass" : "bg-steel-line"}`} />
-            {sense}
-          </li>
-        ))}
-      </ul>
-    </figure>
-  );
-}
-
 /** Mortgage defaults: 75 raw fields, 13 kept. Which tiles are lit is illustrative; the counts are real. */
 const KEPT = new Set([3, 9, 16, 22, 24, 31, 37, 43, 48, 54, 61, 66, 72]);
 function Fields() {
@@ -76,7 +56,7 @@ function Bags() {
   );
 }
 
-const FIGURES: Record<Figure, () => React.JSX.Element> = { abbreviation: Abbreviation, fields: Fields, bags: Bags };
+const FIGURES: Record<Figure, () => React.JSX.Element> = { fields: Fields, bags: Bags };
 
 export function ProjectFigure({ figure }: { figure: Figure }) {
   const Drawing = FIGURES[figure];

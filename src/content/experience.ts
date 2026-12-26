@@ -7,7 +7,7 @@ export type ExperienceEntry = {
   start: string;
   end: string | "present";
   line: string;
-  /** Small thumbnail beside the entry (sm and up). */
+  /** Small thumbnail beside the entry; smaller on phones. */
   image?: Photo;
 };
 
@@ -19,6 +19,10 @@ export const experience: (ExperienceEntry | Pending)[] = [
     start: "2026-11",
     end: "present",
     line: "Servicing and repairing Lime's shared e-bikes.",
+    image: {
+      src: "/images/experience/lime.jpg",
+      alt: "Tool board at a Lime mechanic station: spanners, pliers, sockets and a torque wrench",
+    },
   },
   {
     role: "AI Engineer (Contract)",

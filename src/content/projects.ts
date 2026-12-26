@@ -2,11 +2,11 @@ import { pending, type Pending, type Photo } from "./types";
 
 export const PROJECT_IDS = [
   "field-shift",
+  "grow365",
   "clinical-nlp",
   "language-id",
   "mortgage-defaults",
   "pickl-hq",
-  "grow365",
   "mil-survey",
 ] as const;
 export type ProjectId = (typeof PROJECT_IDS)[number];
@@ -29,7 +29,7 @@ export const LINK_LABELS: Record<LinkKey, string> = {
 };
 
 /** Drawn figures that explain the problem, for projects without a screenshot of their own. */
-export type Figure = "abbreviation" | "fields" | "bags";
+export type Figure = "fields" | "bags";
 
 export type Project = {
   id: ProjectId;
@@ -92,71 +92,8 @@ export const projects: Project[] = [
     },
   },
   {
-    id: "clinical-nlp",
-    index: "01",
-    category: "Research in natural language processing",
-    title: "Empowering Medical Data Analytics with AI",
-    description: [
-      "A team research project, and my master's major project (graded 82, Distinction), on getting language models to disambiguate clinical abbreviations. I owned Task 1: framing it, collecting and cleaning the CASI dataset of around 26,500 clinical notes, and building the BERT and BioBERT baseline the rest of the team measured against. The final comparison showed GPT-4.1 nano clearly outperformed the encoder baselines, with a fuzzy-match step to credit answers that were right but worded differently.",
-    ],
-    tech: ["Python", "Hugging Face Transformers", "BERT", "BioBERT", "GPT-4.1", "Google Colab"],
-    result: "baseline established → GPT-4.1 nano ~48.7% accuracy",
-    figure: "abbreviation",
-    links: { github: "https://github.com/nadunchandrabahu/Empowering-medical-data-analytics-with-AI" },
-  },
-  {
-    id: "language-id",
-    index: "02",
-    category: "Machine learning for speech",
-    title: "Language ID for Endangered Languages (Hack 2025)",
-    description: [
-      "Built at a hackathon for Global Recordings Network, who catalogue audio in thousands of rare and endangered languages. I handled the model side: fine-tuning Meta's Massively Multilingual Speech model, which covers over 4,000 languages. Full fine-tuning needed roughly 370GB of RAM and 7 hours per epoch, which we didn't have, so I trained a light classifier head on embeddings from the frozen encoder instead. It lifted confidence on correct languages from 0.89 to 0.991, with signs it helped languages outside the training set too.",
-    ],
-    tech: ["PyTorch", "Meta MMS", "Google Colab TPU", "embeddings", "transfer learning"],
-    result: "confidence 0.89 → 0.991",
-    image: {
-      src: "/images/projects/language-id.jpg",
-      alt: "Hack 2025 participants in Sydney, with Global Recordings Network on the screen behind them",
-      width: 820,
-      height: 617,
-    },
-    links: { github: "https://github.com/nadunchandrabahu/Hack2025" },
-  },
-  {
-    id: "mortgage-defaults",
-    index: "03",
-    category: "Statistical modelling",
-    title: "Predicting Mortgage Defaults",
-    description: [
-      "A full modelling project in R on Fannie Mae's loan data: over 420,000 loans and 75 raw fields. I engineered a binary default target from the delinquency and status fields, then cut the 75 fields to a 13-predictor logistic regression using backward stepwise selection on AIC, handling multicollinearity along the way. The whole analysis is a reproducible Quarto report, written up in plain terms for homebuyers, lenders, and investors.",
-    ],
-    tech: ["R", "tidyverse", "ggplot2", "Quarto", "logistic regression"],
-    result: "75 fields → 13-predictor model, 420,000+ loans",
-    figure: "fields",
-    links: { github: "https://github.com/nadunchandrabahu/Predicting-Mortgage-Defaults" },
-  },
-  {
-    id: "pickl-hq",
-    index: "04",
-    category: "Full-stack e-commerce",
-    title: "PICKL HQ",
-    description: [
-      "A pickleball-gear storefront I designed and built end to end. It's a headless setup: a React front end wired to Shopify's Storefront API and hosted on Cloudflare, with the branding, product system, and architecture all mine. Live in pre-launch while I finish the product imagery and content.",
-    ],
-    tech: ["React", "Shopify Storefront API", "Cloudflare"],
-    result: "live in pre-launch · ~200 visitors/week",
-    image: {
-      src: "/images/projects/pickl-hq.jpg",
-      alt: "The PICKL HQ home page: \"Gear worth playing for.\" with a Shop the range button",
-      width: 1000,
-      height: 427,
-    },
-    links: { live: "https://picklhq.com" },
-    linkNote: "Store products may currently be unavailable due to supply issues.",
-  },
-  {
     id: "grow365",
-    index: "05",
+    index: "01",
     category: "Mobile app, full-stack",
     title: "Grow365",
     description: [
@@ -179,6 +116,74 @@ export const projects: Project[] = [
       // TODO(nadun): swap in the Google Play URL once it's released there.
       googlePlay: { unavailable: "not released yet" },
     },
+  },
+  {
+    id: "clinical-nlp",
+    index: "02",
+    category: "Research in natural language processing",
+    title: "Empowering Medical Data Analytics with AI",
+    description: [
+      "A team research project, and my master's major project (graded 82, Distinction), on getting language models to disambiguate clinical abbreviations. I owned Task 1: framing it, collecting and cleaning the CASI dataset of around 26,500 clinical notes, and building the BERT and BioBERT baseline the rest of the team measured against. The final comparison showed GPT-4.1 nano clearly outperformed the encoder baselines, with a fuzzy-match step to credit answers that were right but worded differently.",
+    ],
+    tech: ["Python", "Hugging Face Transformers", "BERT", "BioBERT", "GPT-4.1", "Google Colab"],
+    result: "baseline established → GPT-4.1 nano ~48.7% accuracy",
+    image: {
+      src: "/images/projects/clinical-nlp.jpg",
+      alt: "Illustration of clinicians around a glowing display of linked medical notes",
+      width: 720,
+      height: 720,
+    },
+    links: { github: "https://github.com/nadunchandrabahu/Empowering-medical-data-analytics-with-AI" },
+  },
+  {
+    id: "language-id",
+    index: "03",
+    category: "Machine learning for speech",
+    title: "Language ID for Endangered Languages (Hack 2025)",
+    description: [
+      "Built at a hackathon for Global Recordings Network, who catalogue audio in thousands of rare and endangered languages. I handled the model side: fine-tuning Meta's Massively Multilingual Speech model, which covers over 4,000 languages. Full fine-tuning needed roughly 370GB of RAM and 7 hours per epoch, which we didn't have, so I trained a light classifier head on embeddings from the frozen encoder instead. It lifted confidence on correct languages from 0.89 to 0.991, with signs it helped languages outside the training set too.",
+    ],
+    tech: ["PyTorch", "Meta MMS", "Google Colab TPU", "embeddings", "transfer learning"],
+    result: "confidence 0.89 → 0.991",
+    image: {
+      src: "/images/projects/language-id.jpg",
+      alt: "Hack 2025 participants in Sydney, with Global Recordings Network on the screen behind them",
+      width: 820,
+      height: 617,
+    },
+    links: { github: "https://github.com/nadunchandrabahu/Hack2025" },
+  },
+  {
+    id: "mortgage-defaults",
+    index: "04",
+    category: "Statistical modelling",
+    title: "Predicting Mortgage Defaults",
+    description: [
+      "A full modelling project in R on Fannie Mae's loan data: over 420,000 loans and 75 raw fields. I engineered a binary default target from the delinquency and status fields, then cut the 75 fields to a 13-predictor logistic regression using backward stepwise selection on AIC, handling multicollinearity along the way. The whole analysis is a reproducible Quarto report, written up in plain terms for homebuyers, lenders, and investors.",
+    ],
+    tech: ["R", "tidyverse", "ggplot2", "Quarto", "logistic regression"],
+    result: "75 fields → 13-predictor model, 420,000+ loans",
+    figure: "fields",
+    links: { github: "https://github.com/nadunchandrabahu/Predicting-Mortgage-Defaults" },
+  },
+  {
+    id: "pickl-hq",
+    index: "05",
+    category: "Full-stack e-commerce",
+    title: "PICKL HQ",
+    description: [
+      "A pickleball-gear storefront I designed and built end to end. It's a headless setup: a React front end wired to Shopify's Storefront API and hosted on Cloudflare, with the branding, product system, and architecture all mine. Live in pre-launch while I finish the product imagery and content.",
+    ],
+    tech: ["React", "Shopify Storefront API", "Cloudflare"],
+    result: "live in pre-launch · ~200 visitors/week",
+    image: {
+      src: "/images/projects/pickl-hq.jpg",
+      alt: "The PICKL HQ home page: \"Gear worth playing for.\" with a Shop the range button",
+      width: 1000,
+      height: 427,
+    },
+    links: { live: "https://picklhq.com" },
+    linkNote: "Store products may currently be unavailable due to supply issues.",
   },
   {
     id: "mil-survey",
