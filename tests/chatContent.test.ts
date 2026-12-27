@@ -178,6 +178,9 @@ describe("linkify", () => {
     // Project links on the site are fine, but only those exact pages.
     const app = "https://apps.apple.com/us/app/grow365/id6849816785";
     expect(linkify(`Get it here: ${app}.`, host)).toContainEqual({ text: app, href: app, external: true });
+    const play = "https://play.google.com/store/apps/details?id=net.grow365.app";
+    expect(linkify(`Or here: ${play}.`, host)).toContainEqual({ text: play, href: play, external: true });
+    expect(linkify("https://play.google.com/store/apps/details?id=other", host).some((s) => s.href)).toBe(false);
     expect(linkify("https://apps.apple.com/us/app/other/id1", host).some((s) => s.href)).toBe(false);
     expect(linkify("http://github.com/x javascript:alert(1)", host).some((s) => s.href)).toBe(false);
   });

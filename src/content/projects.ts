@@ -50,6 +50,8 @@ export type Project = {
   image?: Photo & { width: number; height: number };
   /** A second, smaller picture. */
   photo?: Photo & { width: number; height: number };
+  /** The app's own icon, shown beside the title. A path under /public. */
+  icon?: string;
   /** Phone screenshots, shown in device frames. */
   screens?: Photo[];
   figure?: Figure;
@@ -96,11 +98,13 @@ export const projects: Project[] = [
     index: "01",
     category: "Mobile app, full-stack",
     title: "Grow365",
+    icon: "/images/projects/grow365-icon.webp",
     description: [
-      "A complete devotional mobile app I built as sole developer for a ministry, in React Native (Expo) with a Supabase backend. I handled all the engineering and the full build pipeline through to the App Store release; the content comes from the ministry. It isn't on Google Play yet.",
+      "A Bible study app with a study for every day of the year, a private journal, reading streaks and study groups with live discussions. I built it as sole developer for a ministry, which writes the studies.",
+      "The app is React Native and TypeScript, on a PostgreSQL backend (Supabase) with row-level security on every table, serverless functions, push notifications and in-app subscriptions. An automated pipeline takes each study from a Google Form into the app. More than 4,800 automated tests cover the app, database and server code, and I took it from first build through store review to release on iPhone and Android.",
     ],
-    tech: ["React Native", "Expo", "Supabase", "EAS"],
-    result: "Live on the App Store",
+    tech: ["React Native", "Expo", "TypeScript", "PostgreSQL", "Supabase", "Deno", "RevenueCat", "Jest", "Maestro", "EAS"],
+    result: "Live on the App Store and Google Play · 4,800+ automated tests",
     screens: [
       {
         src: "/images/projects/grow365-home.webp",
@@ -113,8 +117,7 @@ export const projects: Project[] = [
     ],
     links: {
       appStore: "https://apps.apple.com/us/app/grow365/id6849816785",
-      // TODO(nadun): swap in the Google Play URL once it's released there.
-      googlePlay: { unavailable: "not released yet" },
+      googlePlay: "https://play.google.com/store/apps/details?id=net.grow365.app",
     },
   },
   {

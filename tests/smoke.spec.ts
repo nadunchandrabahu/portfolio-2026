@@ -110,15 +110,18 @@ test.describe("scroll film", () => {
 });
 
 test.describe("projects", () => {
-  test("Grow365 links to the App Store, not GitHub, and says Google Play isn't out", async ({ page }) => {
+  test("Grow365 links to both app stores, not GitHub", async ({ page }) => {
     await page.goto("/");
     const entry = page.locator('[data-project-id="grow365"]');
     await expect(entry.getByRole("link", { name: /App Store/ })).toHaveAttribute(
       "href",
       "https://apps.apple.com/us/app/grow365/id6849816785",
     );
-    await expect(entry.getByText("Google Play", { exact: false }).last()).toBeVisible();
-    await expect(entry.getByRole("link", { name: /Google Play|GitHub/ })).toHaveCount(0);
+    await expect(entry.getByRole("link", { name: /Google Play/ })).toHaveAttribute(
+      "href",
+      "https://play.google.com/store/apps/details?id=net.grow365.app",
+    );
+    await expect(entry.getByRole("link", { name: /GitHub/ })).toHaveCount(0);
   });
 });
 

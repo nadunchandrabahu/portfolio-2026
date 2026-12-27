@@ -154,7 +154,7 @@ Entry, top to bottom (`work/ProjectEntry.tsx`): picture (screenshot or photo, ph
 - Result: `30 yrs of NASA data → sowing windows · 3 crops × 3 cities`
 - Links: Live prototype → `https://nasafieldshift.netlify.app` · GitHub → `https://github.com/nadunchandrabahu/field-shift-nasa`. TODO(nadun): confirm the prototype URL; one earlier note had `nasafieldship.netlify.app`.
 
-**1 · `grow365`**: Grow365. Result `Live on the App Store`. App Store → `https://apps.apple.com/us/app/grow365/id6849816785`; Google Play shown as not released yet (TODO(nadun): add the URL when it is). **No GitHub link: the repo is private** (Nadun, 2026-12-26). Pictures are two of the app's own App Store screenshots.
+**1 · `grow365`**: Grow365. A **Bible study app, never "devotional"** (Nadun, 2026-12-28). Result `Live on the App Store and Google Play · 4,800+ automated tests` (counted from the app's own test runs). App Store → `https://apps.apple.com/us/app/grow365/id6849816785`; Google Play → `https://play.google.com/store/apps/details?id=net.grow365.app` (released, 2026-12-28). The app icon sits beside the title (`icon` in `projects.ts`). **No GitHub link: the repo is private** (Nadun, 2026-12-26). Pictures are two of the app's own App Store screenshots.
 
 **2 · `clinical-nlp`**: Empowering Medical Data Analytics with AI. Category (see `projects.ts`) `RESEARCH / NLP`. Description, tech, readout `baseline established → GPT-4.1 nano ~48.7% accuracy`, all from Content.md. GitHub only → `https://github.com/nadunchandrabahu/Empowering-medical-data-analytics-with-AI`. This is also the master's major project (the Education card downloads its report).
 
@@ -493,7 +493,7 @@ Add `scripts/build-knowledge.ts`, run at `prebuild`. It compiles `src/content/*.
 ## 14. Open items for Nadun (keep this list current)
 1. Role line: "Data scientist and AI engineer" vs "Data Scientist".
 2. Field Shift: your own part (one sentence), front-end stack, prototype URL (`nasafieldshift` vs `nasafieldship`), teammate spelling (Nicholls/Nichols).
-3. ~~GitHub URLs for clinical NLP, language ID, mortgage defaults and the MIL survey.~~ Done (2026-11-27). Grow365 now links to the App Store (2026-12-26). Still open: its Google Play URL once released.
+3. ~~GitHub URLs for clinical NLP, language ID, mortgage defaults and the MIL survey.~~ Done (2026-11-27). Grow365 links to the App Store (2026-12-26) and Google Play (2026-12-28).
 4. ~~Mechanic role details (employer, whether it goes in Experience).~~ Done: e-bike mechanic at Lime, in both.
 5. Approval of the draft lines: About faith paragraph, Off-the-keyboard closing line, contact reply-time line.
 6. ~~Bachelor title: Honours or not. Degree certificate links.~~ Done: (Hons.) added, both certificates linked.

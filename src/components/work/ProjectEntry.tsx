@@ -17,9 +17,15 @@ export function ProjectEntry({ project }: { project: Project }) {
     >
       <ProjectMedia project={project} />
       <p className="mt-8 text-small text-brass">{project.category}</p>
-      <h3 id={titleId} className="display mt-2 text-h3 text-bone">
-        {project.title}
-      </h3>
+      <div className={project.icon ? "mt-3 flex items-center gap-4" : "mt-2"}>
+        {project.icon ? (
+          // Decorative: the title beside it says the same thing.
+          <Image src={project.icon} alt="" width={192} height={192} sizes="64px" className="size-14 shrink-0 sm:size-16" />
+        ) : null}
+        <h3 id={titleId} className="display text-h3 text-bone">
+          {project.title}
+        </h3>
+      </div>
       {project.result ? (
         <p className="mt-5 border-l-2 border-brass pl-4 text-lead font-medium text-bone">
           <span className="sr-only">Result: </span>
