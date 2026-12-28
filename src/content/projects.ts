@@ -102,6 +102,7 @@ export const projects: Project[] = [
     description: [
       "A Bible study app with a study for every day of the year, a private journal, reading streaks and study groups with live discussions. I built it as sole developer for a ministry, which writes the studies.",
       "The app is React Native and TypeScript, on a PostgreSQL backend (Supabase) with row-level security on every table, serverless functions, push notifications and in-app subscriptions. An automated pipeline takes each study from a Google Form into the app. More than 4,800 automated tests cover the app, database and server code, and I took it from first build through store review to release on iPhone and Android.",
+      "I also designed and built the website. It reads prices from the App Store and Google Play every day and shows visitors the price in their own country, and people can delete their account there without the app, through the same Supabase backend.",
     ],
     tech: ["React Native", "Expo", "TypeScript", "PostgreSQL", "Supabase", "Deno", "RevenueCat", "Jest", "Maestro", "EAS"],
     result: "Live on the App Store and Google Play · 4,800+ automated tests",
@@ -116,9 +117,13 @@ export const projects: Project[] = [
       },
     ],
     links: {
+      live: "https://grow365.net",
       appStore: "https://apps.apple.com/us/app/grow365/id6849816785",
       googlePlay: "https://play.google.com/store/apps/details?id=net.grow365.app",
+      // Documentation only. The source repo stays private.
+      github: "https://github.com/nadunchandrabahu/Grow365-Public",
     },
+    linkNote: "The GitHub repo is a write-up of the project. The source code is private, but I'm happy to give access to potential employers and code reviewers.",
   },
   {
     id: "clinical-nlp",

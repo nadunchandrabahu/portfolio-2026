@@ -110,7 +110,7 @@ test.describe("scroll film", () => {
 });
 
 test.describe("projects", () => {
-  test("Grow365 links to both app stores, not GitHub", async ({ page }) => {
+  test("Grow365 links to its website, both app stores and the public write-up", async ({ page }) => {
     await page.goto("/");
     const entry = page.locator('[data-project-id="grow365"]');
     await expect(entry.getByRole("link", { name: /App Store/ })).toHaveAttribute(
@@ -121,7 +121,12 @@ test.describe("projects", () => {
       "href",
       "https://play.google.com/store/apps/details?id=net.grow365.app",
     );
-    await expect(entry.getByRole("link", { name: /GitHub/ })).toHaveCount(0);
+    await expect(entry.getByRole("link", { name: /Live site/ })).toHaveAttribute("href", "https://grow365.net");
+    // The documentation repo, never the private source repo.
+    await expect(entry.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
+      "href",
+      "https://github.com/nadunchandrabahu/Grow365-Public",
+    );
   });
 });
 
